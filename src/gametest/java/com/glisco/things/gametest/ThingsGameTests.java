@@ -44,7 +44,7 @@ public final class ThingsGameTests {
         register(event, environment, "wucket_fluid_capabilities", ThingsGameTests::bucketsExposeTheirNativeFluidCapabilities);
     }
 
-    private static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition> environment,
+    private static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment,
                                  String name, Consumer<GameTestHelper> test) {
         var data = new TestData<>(environment, Things.id("empty"), 200, 0, true);
         event.registerTest(Things.id(name), new TestInstance(data, test));
@@ -53,7 +53,7 @@ public final class ThingsGameTests {
     private static final class TestInstance extends GameTestInstance {
         private final Consumer<GameTestHelper> test;
 
-        private TestInstance(TestData<Holder<TestEnvironmentDefinition>> data, Consumer<GameTestHelper> test) {
+        private TestInstance(TestData<Holder<TestEnvironmentDefinition<?>>> data, Consumer<GameTestHelper> test) {
             super(data);
             this.test = test;
         }
@@ -69,7 +69,7 @@ public final class ThingsGameTests {
         ThingsBlocks.entries().forEach((name, block) ->
                 helper.assertTrue(BuiltInRegistries.BLOCK.getValue(Things.id(name)) == block, "Missing block " + name));
 
-        var recipes = helper.getLevel().getServer().getRecipeManager();
+        var recipes = helper.getLevel().recipeAccess();
         for (String recipe : new String[] {"displacement_tome", "bater_wucket", "agglomerate", "empty_agglomeration"}) {
             helper.assertTrue(recipes.byKey(ResourceKey.create(Registries.RECIPE, Things.id(recipe))).isPresent(), "Missing recipe " + recipe);
         }

@@ -14,8 +14,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
 public class AgglomerateRecipe extends CustomRecipe {
-    public AgglomerateRecipe(CraftingBookCategory category) {
-        super(category);
+    public AgglomerateRecipe() {
     }
 
     @Override
@@ -56,7 +55,7 @@ public class AgglomerateRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input) {
         ItemStack firstTrinket = matchOne(input, stack -> !stack.isEmpty() && !stack.is(ThingsItems.EMPTY_AGGLOMERATION));
         ItemStack secondTrinket = matchOne(input, stack -> !stack.isEmpty() && stack != firstTrinket && !stack.is(ThingsItems.EMPTY_AGGLOMERATION));
 
@@ -93,5 +92,6 @@ public class AgglomerateRecipe extends CustomRecipe {
         return null;
     }
 
-    public static final RecipeSerializer<AgglomerateRecipe> SERIALIZER = new CustomRecipe.Serializer<>(AgglomerateRecipe::new);
+    public static final RecipeSerializer<AgglomerateRecipe> SERIALIZER = new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(AgglomerateRecipe::new),
+            net.minecraft.network.codec.StreamCodec.unit(new AgglomerateRecipe()));
 }

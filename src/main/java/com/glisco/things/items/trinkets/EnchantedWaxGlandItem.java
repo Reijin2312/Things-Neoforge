@@ -8,8 +8,6 @@ import com.glisco.things.items.ThingsItems;
 import com.glisco.things.items.TrinketItemWithOptionalTooltip;
 import com.mojang.blaze3d.vertex.PoseStack;
 import top.theillusivec4.curios.api.SlotContext;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +36,6 @@ public class EnchantedWaxGlandItem extends TrinketItemWithOptionalTooltip {
 
     public static final class Renderer implements SimplePlayerTrinketRenderer {
         @Override
-        @OnlyIn(Dist.CLIENT)
         public void align(ItemStack stack, SlotContext reference, HumanoidModel<?> model, PoseStack matrices) {
             SimplePlayerTrinketRenderer.moveToPart(matrices, model.body, 0,-0.6,-1);
             matrices.scale(.5f, .5f, .5f);

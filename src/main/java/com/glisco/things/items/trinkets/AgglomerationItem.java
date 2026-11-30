@@ -25,8 +25,6 @@ import com.glisco.things.ThingsNetwork;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
@@ -263,7 +261,6 @@ public class AgglomerationItem extends ThingsCurioItem {
 
     public static final class Renderer implements ICurioRenderer {
         @Override
-        @OnlyIn(Dist.CLIENT)
         public <S extends LivingEntityRenderState, M extends EntityModel<? super S>> void render(
                 ItemStack stack, SlotContext reference, PoseStack matrices, SubmitNodeCollector collector,
                 int light, S renderState, RenderLayerParent<S, M> parent,
@@ -296,8 +293,8 @@ public class AgglomerationItem extends ThingsCurioItem {
 
             AgglomerationItem.scrollSelectedStack(stack);
 
-            player.displayClientMessage(Component.literal("> ")
-                    .append(accessories.get(getSelectedIndex(stack)).getHoverName()), true);
+            player.sendOverlayMessage(Component.literal("> ")
+                    .append(accessories.get(getSelectedIndex(stack)).getHoverName()));
         }
     }
 

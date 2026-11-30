@@ -8,8 +8,6 @@ import com.glisco.things.items.TrinketItemWithOptionalTooltip;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import top.theillusivec4.curios.api.SlotContext;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,14 +21,12 @@ public class EnderPouchItem extends TrinketItemWithOptionalTooltip {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void append(List<Component> tooltip) {
         tooltip.add(Component.translatable(this.tooltipTranslationKey(), ThingsClient.OPEN_ENDER_CHEST.getTranslatedKeyMessage()));
     }
 
     public static final class Renderer implements SimplePlayerTrinketRenderer {
         @Override
-        @OnlyIn(Dist.CLIENT)
         public void align(ItemStack stack, SlotContext reference, HumanoidModel<?> model, PoseStack matrices) {
             SimplePlayerTrinketRenderer.moveToPart(matrices, model.body, 1, -0.925, 0);
             matrices.mulPose(Axis.YP.rotationDegrees(-90));

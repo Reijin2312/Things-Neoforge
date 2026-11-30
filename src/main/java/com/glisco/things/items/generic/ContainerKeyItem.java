@@ -51,7 +51,7 @@ public class ContainerKeyItem extends ItemWithExtendableTooltip {
     public InteractionResult useOn(UseOnContext context) {
         if (!context.getPlayer().isShiftKeyDown()) return InteractionResult.PASS;
 
-        createKey(context.getItemInHand(), context.getLevel().random);
+        createKey(context.getItemInHand(), context.getLevel().getRandom());
 
         Level world = context.getLevel();
         BlockPos pos = context.getClickedPos();
@@ -84,7 +84,7 @@ public class ContainerKeyItem extends ItemWithExtendableTooltip {
 
                 MutableComponent containerName =
                         (MutableComponent) ((BaseContainerBlockEntity) context.getLevel().getBlockEntity(context.getClickedPos())).getDisplayName();
-                context.getPlayer().displayClientMessage(containerName.append(Component.literal(" is locked with another key!")), true);
+                context.getPlayer().sendOverlayMessage(containerName.append(Component.literal(" is locked with another key!")));
             }
 
             return InteractionResult.SUCCESS;
@@ -93,7 +93,7 @@ public class ContainerKeyItem extends ItemWithExtendableTooltip {
 
     @Override
     public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel world, Entity entity, net.minecraft.world.entity.EquipmentSlot slot) {
-        createKey(stack, world.random);
+        createKey(stack, world.getRandom());
     }
 
     @Override
@@ -128,7 +128,7 @@ public class ContainerKeyItem extends ItemWithExtendableTooltip {
         ctx.getPlayer().playSound(SoundEvents.CHEST_LOCKED, 1, 1);
 
         MutableComponent containerName = (MutableComponent) ((BaseContainerBlockEntity) ctx.getLevel().getBlockEntity(ctx.getClickedPos())).getDisplayName();
-        ctx.getPlayer().displayClientMessage(containerName.append(Component.literal(locked ? " locked!" : " unlocked!")), true);
+        ctx.getPlayer().sendOverlayMessage(containerName.append(Component.literal(locked ? " locked!" : " unlocked!")));
     }
 
     private static void setLock(BaseContainerBlockEntity entity, String lock) {
@@ -152,8 +152,8 @@ public class ContainerKeyItem extends ItemWithExtendableTooltip {
         if (!(be instanceof LockableContainerBlockEntityAccessor container)) return "";
         LockCode lock = container.things$getLock();
         if (lock.equals(LockCode.NO_LOCK)) return "";
-        var key = lock.predicate().components().exact().asPatch().get(LOCK);
-        return key == null ? "locked" : key.map(Object::toString).orElse("locked");
+        var key = lock.predicate().components().exact().asPatch().get(net.minecraft.core.component.DataComponentMap.EMPTY, LOCK);
+        return key == null ? "locked" : key.toString();
     }
 
     @SuppressWarnings("ConstantConditions")

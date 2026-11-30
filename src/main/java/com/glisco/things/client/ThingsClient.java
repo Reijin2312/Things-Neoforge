@@ -29,7 +29,7 @@ import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactori
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.entity.player.Inventory;
@@ -48,13 +48,13 @@ public final class ThingsClient {
     public static final KeyMapping.Category THINGS_CATEGORY = KeyMapping.Category.register(Things.id("things"));
 
     public static final KeyMapping PLACE_ITEM =
-            new KeyMapping(keybindId("place_item"), GLFW.GLFW_KEY_J, THINGS_CATEGORY);
+            new KeyMapping(keybindId("place_item"), InputConstants.KEY_J, THINGS_CATEGORY);
 
     public static final KeyMapping OPEN_ENDER_CHEST =
-            new KeyMapping(keybindId("openenderchest"), GLFW.GLFW_KEY_G, THINGS_CATEGORY);
+            new KeyMapping(keybindId("openenderchest"), InputConstants.KEY_G, THINGS_CATEGORY);
 
     public static final KeyMapping TOGGLE_SOCKS_JUMP_BOOST =
-            new KeyMapping(keybindId("toggle_socks_jump_boost"), GLFW.GLFW_KEY_CAPS_LOCK, THINGS_CATEGORY);
+            new KeyMapping(keybindId("toggle_socks_jump_boost"), InputConstants.KEY_CAPSLOCK, THINGS_CATEGORY);
 
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
@@ -94,7 +94,12 @@ public final class ThingsClient {
 
 
 
+        net.neoforged.fml.ModList.get().getModContainerById(Things.MOD_ID).orElseThrow()
+                .registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+                        (container, parent) -> new ThingsConfigScreen(parent));
+
         NeoForge.EVENT_BUS.addListener(ThingsClient::onTick);
+        NeoForge.EVENT_BUS.addListener(ThingsClient::scrollHands);
         NeoForge.EVENT_BUS.addListener(ThingsClient::onScroll);
     }
 
@@ -139,6 +144,17 @@ public final class ThingsClient {
         }
     }
 
+
+    private static void scrollHands(net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent event) {
+        var player = Minecraft.getInstance().player;
+        if (player == null || event.getScrollDeltaY() == 0 || !player.isSecondaryUseActive()) return;
+        var main = player.getMainHandItem();
+        var off = player.getOffhandItem();
+        boolean mainHand = main.is(ThingsItems.AGGLOMERATION) && main.has(AgglomerationItem.CONTENTS);
+        if (!mainHand && !(off.is(ThingsItems.AGGLOMERATION) && off.has(AgglomerationItem.CONTENTS))) return;
+        ThingsNetwork.sendToServer(new AgglomerationItem.ScrollHandStackTrinket(mainHand));
+        event.setCanceled(true);
+    }
 
     private static void onScroll(ScreenEvent.MouseScrolled.Pre event) {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)

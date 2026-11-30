@@ -2,8 +2,6 @@ package com.glisco.things.items.generic;
 
 import com.glisco.things.Things;
 import com.mojang.serialization.Codec;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -128,7 +126,6 @@ public class ItemMagnetItem extends Item {
         return r << 16 | b;
     }
 
-    @OnlyIn(Dist.CLIENT)
     private static void displayTerminator(Level world, Vec3 at, double spread) {
         spawnParticles(ParticleTypes.WITCH, world, at, spread, 5);
     }

@@ -64,7 +64,7 @@ public class RecallPotionItem extends Item {
                     }
                 }
             } else {
-                serverPlayer.displayClientMessage(Component.literal("No respawn point"), true);
+                serverPlayer.sendOverlayMessage(Component.literal("No respawn point"));
             }
         }
 

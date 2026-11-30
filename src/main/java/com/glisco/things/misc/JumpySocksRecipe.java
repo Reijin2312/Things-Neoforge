@@ -14,8 +14,7 @@ import net.minecraft.world.level.Level;
 
 public class JumpySocksRecipe extends CustomRecipe {
 
-    public JumpySocksRecipe(CraftingBookCategory category) {
-        super(category);
+    public JumpySocksRecipe() {
     }
 
     @Override
@@ -27,7 +26,7 @@ public class JumpySocksRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider lookup) {
+    public ItemStack assemble(CraftingInput input) {
         ItemStack socc = null;
 
         for (int i = 0; i < input.size(); i++) {
@@ -66,5 +65,6 @@ public class JumpySocksRecipe extends CustomRecipe {
         public static final Type INSTANCE = new Type();
     }
 
-    public static final RecipeSerializer<JumpySocksRecipe> SERIALIZER = new CustomRecipe.Serializer<>(JumpySocksRecipe::new);
+    public static final RecipeSerializer<JumpySocksRecipe> SERIALIZER = new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(JumpySocksRecipe::new),
+            net.minecraft.network.codec.StreamCodec.unit(new JumpySocksRecipe()));
 }

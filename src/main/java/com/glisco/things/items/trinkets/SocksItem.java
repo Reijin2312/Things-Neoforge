@@ -7,8 +7,6 @@ import com.glisco.things.items.ThingsItems;
 import com.glisco.things.items.TrinketItemWithOptionalTooltip;
 import com.mojang.serialization.Codec;
 import top.theillusivec4.curios.api.SlotContext;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
@@ -86,7 +84,6 @@ public class SocksItem extends TrinketItemWithOptionalTooltip {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void append(List<Component> tooltip) {
         this.appendWrapped(tooltip, Component.translatable(this.tooltipTranslationKey(), ThingsClient.TOGGLE_SOCKS_JUMP_BOOST.getTranslatedKeyMessage()));
     }

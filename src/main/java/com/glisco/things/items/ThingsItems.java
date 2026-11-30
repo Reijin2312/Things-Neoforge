@@ -70,8 +70,8 @@ public class ThingsItems {
 
         BaterWucketItem.registerCauldronBehavior();
         BemptyUcketItem.registerCauldronBehavior();
-        ((ItemAccessor) BATER_WUCKET).things$setRecipeRemainder(BATER_WUCKET);
-        ((ItemAccessor) Items.POTION).things$setRecipeRemainder(Items.GLASS_BOTTLE);
+        ((ItemAccessor) BATER_WUCKET).things$setRecipeRemainder(new net.minecraft.world.item.ItemStackTemplate(BATER_WUCKET));
+        ((ItemAccessor) Items.POTION).things$setRecipeRemainder(new net.minecraft.world.item.ItemStackTemplate(Items.GLASS_BOTTLE));
     }
 
     private static final class GleamingItem extends Item {
