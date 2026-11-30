@@ -31,14 +31,7 @@ public final class ThingsNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         var network = event.registrar("1");
 
-        network.playToServer(OpenEnderChestPacket.TYPE, StreamCodec.unit(new OpenEnderChestPacket()), (packet, context) -> {
-            var player = (ServerPlayer) context.player();
-            if (ThingsEquipment.equipped(player, ThingsItems.ENDER_POUCH)) {
-                player.openMenu(new SimpleMenuProvider((id, inventory, owner) ->
-                        ChestMenu.threeRows(id, inventory, owner.getEnderChestInventory()),
-                        Component.translatable("container.enderpouch")));
-            }
-        });
+        network.playToServer(OpenEnderChestPacket.TYPE, StreamCodec.unit(new OpenEnderChestPacket()), (packet, context) -> openEnderPouch((ServerPlayer) context.player()));
         network.playToServer(PlaceItemPacket.TYPE, PlaceItemPacket.CODEC,
                 (packet, context) -> placeItem(packet.target(), (ServerPlayer) context.player()));
         network.playToServer(ToggleSocksJumpBoostPacket.TYPE, StreamCodec.unit(new ToggleSocksJumpBoostPacket()),
@@ -120,5 +113,13 @@ public final class ThingsNetwork {
     public record ToggleSocksJumpBoostPacket() implements CustomPacketPayload {
         public static final Type<ToggleSocksJumpBoostPacket> TYPE = ThingsNetwork.type("toggle_socks_jump_boost");
         @Override public Type<ToggleSocksJumpBoostPacket> type() { return TYPE; }
+    }
+
+    public static void openEnderPouch(net.minecraft.server.level.ServerPlayer player) {
+        if (ThingsEquipment.equipped(player, ThingsItems.ENDER_POUCH)) {
+            player.openMenu(new SimpleMenuProvider((id, inventory, owner) ->
+                    ChestMenu.threeRows(id, inventory, owner.getEnderChestInventory()),
+                    Component.translatable("container.enderpouch")));
+        }
     }
 }
