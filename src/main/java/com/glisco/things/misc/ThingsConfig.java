@@ -28,8 +28,33 @@ public final class ThingsConfig {
 
     public EffectLevels effectLevels = new EffectLevels();
 
+    private static java.nio.file.Path configFile() {
+        return FMLPaths.CONFIGDIR.get().resolve("things.json5");
+    }
+
+    public static com.google.gson.JsonObject readOptions() {
+        return GSON.toJsonTree(createAndLoad()).getAsJsonObject();
+    }
+
+    public static void saveOptions(com.google.gson.JsonObject options) throws IOException {
+        var file = configFile();
+        Files.createDirectories(file.getParent());
+        var temporary = Files.createTempFile(file.getParent(), "things-", ".json5");
+        try {
+            Files.writeString(temporary, GSON.toJson(options) + System.lineSeparator());
+            try {
+                Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
+                Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
     public static ThingsConfig createAndLoad() {
-        var file = FMLPaths.CONFIGDIR.get().resolve("things.json5");
+        var file = configFile();
         try {
             if (Files.exists(file)) {
                 try (var reader = Files.newBufferedReader(file)) {

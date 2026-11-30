@@ -58,6 +58,9 @@ public class ThingsClient {
 
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
+        net.minecraftforge.fml.ModList.get().getModContainerById(Things.MOD_ID).orElseThrow()
+                .registerExtensionPoint(net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
+                        () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((client, parent) -> new ThingsConfigScreen(parent)));
         event.enqueueWork(() -> {
             MenuScreens.register(Things.DISPLACEMENT_TOME_SCREEN_HANDLER, DisplacementTomeScreen::new);
             ItemProperties.register(ThingsItems.DISPLACEMENT_TOME, new ResourceLocation("pages"), new DisplacementTomeItem.PredicateProvider());

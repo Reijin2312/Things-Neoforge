@@ -140,6 +140,8 @@
   "advancement.things.eat_agglomerated_apple.title": "Once",
   "advancement.things.eat_agglomerated_apple.description": "It nourishes you once. And now it's broken",
 
+  "text.config.things.restart_tip": "Changes apply after restarting Minecraft",
+  "text.config.things.save_error": "Could not save settings",
   "text.config.things.title": "Things Configuration",
   "text.config.things.option.generateGleamingOre": "Gleaming Ore Generation",
   "text.config.things.option.appleTrinket": "Apple Trinket enabled",
