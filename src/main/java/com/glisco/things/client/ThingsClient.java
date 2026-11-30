@@ -107,6 +107,7 @@ public final class ThingsClient {
         ModList.get().getModContainerById(Things.MOD_ID).orElseThrow()
                 .registerExtensionPoint(IConfigScreenFactory.class, (container, parent) -> ConfigScreen.create(Things.CONFIG, parent));
         NeoForge.EVENT_BUS.addListener(ThingsClient::onTick);
+        NeoForge.EVENT_BUS.addListener(ThingsClient::scrollHands);
         NeoForge.EVENT_BUS.addListener(ThingsClient::onScroll);
     }
 
@@ -138,6 +139,17 @@ public final class ThingsClient {
         }
     }
 
+
+    private static void scrollHands(net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent event) {
+        var player = Minecraft.getInstance().player;
+        if (player == null || event.getScrollDeltaY() == 0 || !player.isSecondaryUseActive()) return;
+        var main = player.getMainHandItem();
+        var off = player.getOffhandItem();
+        boolean mainHand = main.is(ThingsItems.AGGLOMERATION) && main.has(AccessoriesDataComponents.NESTED_ACCESSORIES);
+        if (!mainHand && !(off.is(ThingsItems.AGGLOMERATION) && off.has(AccessoriesDataComponents.NESTED_ACCESSORIES))) return;
+        ThingsNetwork.CHANNEL.clientHandle().send(new AgglomerationItem.ScrollHandStackTrinket(mainHand));
+        event.setCanceled(true);
+    }
 
     private static void onScroll(ScreenEvent.MouseScrolled.Pre event) {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)
