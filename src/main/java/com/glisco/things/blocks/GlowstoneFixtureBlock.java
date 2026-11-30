@@ -118,8 +118,4 @@ public class GlowstoneFixtureBlock extends DirectionalBlock implements SimpleWat
         return direction == state.getValue(FACING) && !state.canSurvive(world, pos) ? Blocks.AIR.defaultBlockState() : state;
     }
 
-    @Override
-    protected MapCodec<? extends DirectionalBlock> codec() {
-        return simpleCodec(GlowstoneFixtureBlock::new);
-    }
 }

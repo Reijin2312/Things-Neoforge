@@ -3,7 +3,7 @@ package com.glisco.things.items.generic;
 import net.minecraft.world.item.Item;
 import com.glisco.things.Things;
 import com.glisco.things.items.ThingsItems;
-import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -30,7 +30,7 @@ public class BaterWucketItem extends BucketItem {
     }
 
     public static void registerCauldronBehavior() {
-        CauldronInteraction.EMPTY.map().put(ThingsItems.BATER_WUCKET, (state, world, pos, player, hand, stack) -> {
+        CauldronInteractions.EMPTY.put(ThingsItems.BATER_WUCKET, (state, world, pos, player, hand, stack) -> {
             if (world.isClientSide()) return InteractionResult.SUCCESS;
 
             world.setBlockAndUpdate(pos, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));

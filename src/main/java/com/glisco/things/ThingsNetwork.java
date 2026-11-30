@@ -113,8 +113,7 @@ public final class ThingsNetwork {
 
     public record PlaceItemPacket(BlockHitResult target) implements CustomPacketPayload {
         public static final Type<PlaceItemPacket> TYPE = ThingsNetwork.type("place_item");
-        public static final StreamCodec<RegistryFriendlyByteBuf, PlaceItemPacket> CODEC = StreamCodec.of(
-                (buffer, packet) -> buffer.writeBlockHitResult(packet.target()), buffer -> new PlaceItemPacket(buffer.readBlockHitResult()));
+        public static final StreamCodec<RegistryFriendlyByteBuf, PlaceItemPacket> CODEC = BlockHitResult.STREAM_CODEC.map(PlaceItemPacket::new, PlaceItemPacket::target).cast();
         @Override public Type<PlaceItemPacket> type() { return TYPE; }
     }
 

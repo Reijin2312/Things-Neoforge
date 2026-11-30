@@ -3,7 +3,7 @@ package com.glisco.things.misc;
 import com.glisco.things.Things;
 import com.glisco.things.items.ThingsItems;
 import com.glisco.things.items.trinkets.AgglomerationItem;
-import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.CuriosSlotTypes;
 import java.util.function.Predicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
@@ -14,8 +14,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
 public class AgglomerateRecipe extends CustomRecipe {
-    public AgglomerateRecipe(CraftingBookCategory category) {
-        super(category);
+    public AgglomerateRecipe() {
     }
 
     @Override
@@ -32,12 +31,12 @@ public class AgglomerateRecipe extends CustomRecipe {
         ItemStack firstStack = matchOne(input, AgglomerateRecipe::isValidItem);
         if (firstStack == null) return false;
 
-        var firstValidSlots = CuriosApi.getItemStackSlots(firstStack, world).keySet();
+        var firstValidSlots = CuriosSlotTypes.getItemSlotTypes(firstStack, world.isClientSide()).keySet();
 
         return matchOnce(input, stack -> {
             boolean anyCompatibleSlot = false;
 
-            for (var slotType : CuriosApi.getItemStackSlots(stack, world).keySet()) {
+            for (var slotType : CuriosSlotTypes.getItemSlotTypes(stack, world.isClientSide()).keySet()) {
                 if(firstValidSlots.contains(slotType)) {
                     anyCompatibleSlot = true;
 
@@ -56,7 +55,7 @@ public class AgglomerateRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input) {
         ItemStack firstTrinket = matchOne(input, stack -> !stack.isEmpty() && !stack.is(ThingsItems.EMPTY_AGGLOMERATION));
         ItemStack secondTrinket = matchOne(input, stack -> !stack.isEmpty() && stack != firstTrinket && !stack.is(ThingsItems.EMPTY_AGGLOMERATION));
 
@@ -93,5 +92,6 @@ public class AgglomerateRecipe extends CustomRecipe {
         return null;
     }
 
-    public static final RecipeSerializer<AgglomerateRecipe> SERIALIZER = new CustomRecipe.Serializer<>(AgglomerateRecipe::new);
+    public static final RecipeSerializer<AgglomerateRecipe> SERIALIZER = new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(AgglomerateRecipe::new),
+            net.minecraft.network.codec.StreamCodec.unit(new AgglomerateRecipe()));
 }

@@ -6,7 +6,7 @@ plugins {
 group = 'com.glisco'
 version = mod_version
 base.archivesName = 'things-neoforge'
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories {
     mavenCentral()
@@ -18,9 +18,9 @@ repositories {
 }
 
 dependencies {
-    implementation 'maven.modrinth:curios:MPGhs9Rw'
-    compileOnly 'maven.modrinth:rei:p0bsGl2I'
-    compileOnly 'maven.modrinth:architectury-api:EvL9NK2R'
+    implementation 'maven.modrinth:curios:W912LxOl'
+    compileOnly 'maven.modrinth:rei:uwE0PJmc'
+    compileOnly 'maven.modrinth:architectury-api:qsquQ3dx'
     compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
 }
 

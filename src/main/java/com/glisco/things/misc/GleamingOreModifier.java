@@ -15,7 +15,7 @@ public record GleamingOreModifier(Holder<PlacedFeature> feature) implements Biom
             .xmap(GleamingOreModifier::new, GleamingOreModifier::feature);
 
     @Override
-    public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+    public void modify(net.minecraft.core.RegistryAccess registries, Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
         if (phase == Phase.ADD && Things.CONFIG.generateGleamingOre() && biome.is(BiomeTags.IS_OVERWORLD)) {
             builder.getGenerationSettings().addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, feature);
         }

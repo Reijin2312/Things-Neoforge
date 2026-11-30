@@ -40,6 +40,6 @@ public interface SimplePlayerTrinketRenderer extends ICurioRenderer {
         part.translateAndRotate(matrices);
         matrices.translate(-x / 4, (1 - y) * 0.375, -z / 8);
         matrices.scale(.5f, .5f, .5f);
-        matrices.mulPose(Axis.XP.rotationDegrees(180));
+        matrices.mulPose(new org.joml.Matrix4f().rotation(Axis.XP.rotationDegrees(180)));
     }
 }

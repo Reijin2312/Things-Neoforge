@@ -1,7 +1,7 @@
 package com.glisco.things.items.generic;
 
 import com.glisco.things.Things;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -60,11 +60,11 @@ public class RecallPotionItem extends Item {
                     if (stack.isEmpty()) {
                         stack = new ItemStack(Items.GLASS_BOTTLE);
                     } else {
-                        player.getInventory().placeItemBackInInventory(new ItemStack(Items.GLASS_BOTTLE));
+                        player.getInventory().placeItemBackInInventory(new ItemStack(Items.GLASS_BOTTLE), net.minecraft.util.Prediction.SERVER_ONLY);
                     }
                 }
             } else {
-                serverPlayer.displayClientMessage(Component.literal("No respawn point"), true);
+                serverPlayer.sendOverlayMessage(Component.literal("No respawn point"));
             }
         }
 

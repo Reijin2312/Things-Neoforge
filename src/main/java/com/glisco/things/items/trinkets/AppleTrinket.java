@@ -52,7 +52,7 @@ public class AppleTrinket implements ThingsCurio {
             model.head.translateAndRotate(matrices);
             matrices.translate(0, -.25, -.22);
             matrices.scale(.5f, .5f, .5f);
-            matrices.mulPose(Axis.XP.rotationDegrees(180));
+            matrices.mulPose(new org.joml.Matrix4f().rotation(Axis.XP.rotationDegrees(180)));
         }
     }
 }

@@ -91,7 +91,7 @@ public class PlacedItemBlock extends BaseEntityBlock {
         if (!world.isClientSide() && world.getBlockEntity(pos) instanceof PlacedItemBlockEntity placed) {
             var item = placed.getItem();
             placed.setItem(ItemStack.EMPTY);
-            player.getInventory().placeItemBackInInventory(item);
+            player.getInventory().placeItemBackInInventory(item, net.minecraft.util.Prediction.SERVER_ONLY);
             world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         }
     }
@@ -118,8 +118,4 @@ public class PlacedItemBlock extends BaseEntityBlock {
         }
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(PlacedItemBlock::new);
-    }
 }

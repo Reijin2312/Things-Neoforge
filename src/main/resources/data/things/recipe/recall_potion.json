@@ -1,0 +1,6 @@
+{
+  "type": "things:recall_potion_brewing",
+  "neoforge:conditions": [
+    { "type": "things:recall_potion_enabled" }
+  ]
+}

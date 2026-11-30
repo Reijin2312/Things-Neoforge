@@ -80,7 +80,10 @@ public final class Things {
         event.register(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS,
                 helper -> helper.register(id("gleaming_ore"), GleamingOreModifier.CODEC));
         event.register(NeoForgeRegistries.Keys.CONDITION_CODECS,
-                helper -> helper.register(id("agglomeration_enabled"), AgglomerationCondition.CODEC));
+                helper -> {
+                    helper.register(id("agglomeration_enabled"), AgglomerationCondition.CODEC);
+                    helper.register(id("recall_potion_enabled"), RecallPotionBrewingRecipe.Enabled.CODEC);
+                });
         event.register(Registries.BLOCK, helper -> ThingsBlocks.entries().forEach((name, block) -> helper.register(id(name), block)));
         event.register(Registries.ITEM, helper -> {
             ThingsItems.entries().forEach((name, item) -> helper.register(id(name), item));
@@ -102,6 +105,7 @@ public final class Things {
             helper.register(id("sock_upgrade_crafting"), SockUpgradeRecipe.SERIALIZER);
             helper.register(id("jumpy_sock_crafting"), JumpySocksRecipe.SERIALIZER);
             helper.register(id("agglomerate"), AgglomerateRecipe.SERIALIZER);
+            helper.register(id("recall_potion_brewing"), RecallPotionBrewingRecipe.SERIALIZER);
         });
         event.register(Registries.MOB_EFFECT, helper -> helper.register(id("momentum"), MOMENTUM));
         event.register(Registries.MENU, helper -> helper.register(id("displacement_tome"), DISPLACEMENT_TOME_SCREEN_HANDLER));

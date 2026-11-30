@@ -9,6 +9,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(AbstractContainerScreen.class)
 public interface HandledScreenAccessor {
 
-    @Invoker("findSlot")
+    @Invoker("getHoveredSlot")
     Slot thing$getSlotAt(double x, double y);
 }
