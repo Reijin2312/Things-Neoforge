@@ -1,6 +1,5 @@
 package com.glisco.things.items.generic;
 
-import com.glisco.things.Things;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.network.chat.Component;
@@ -55,18 +54,17 @@ public class RecallPotionItem extends Item {
 
             CriteriaTriggers.CONSUME_ITEM.trigger(serverPlayer, stack);
 
-            if (serverPlayer.getRespawnPosition() != null) {
-                Optional<Vec3> posOptional = Player.findRespawnPositionAndUseSpawnBlock(spawnWorld, serverPlayer.getRespawnPosition(), serverPlayer.getRespawnAngle(), true, false);
-                if (posOptional.isPresent()) {
-                    Vec3 destination = posOptional.get();
-                    serverPlayer.teleportTo(spawnWorld, destination.x, destination.y, destination.z,
-                            serverPlayer.getYRot(), serverPlayer.getXRot());
-                } else {
-                    serverPlayer.displayClientMessage(Component.literal("No respawn point"), true);
-                }
-            } else {
+            var spawn = serverPlayer.getRespawnPosition();
+            var destination = spawnWorld == null || spawn == null
+                    ? Optional.<Vec3>empty()
+                    : Player.findRespawnPositionAndUseSpawnBlock(spawnWorld, spawn, serverPlayer.getRespawnAngle(), true, false);
+            if (destination.isEmpty()) {
                 serverPlayer.displayClientMessage(Component.literal("No respawn point"), true);
+                return stack;
             }
+            Vec3 position = destination.get();
+            serverPlayer.teleportTo(spawnWorld, position.x, position.y, position.z,
+                    serverPlayer.getYRot(), serverPlayer.getXRot());
         }
 
         if (!player.getAbilities().instabuild) {

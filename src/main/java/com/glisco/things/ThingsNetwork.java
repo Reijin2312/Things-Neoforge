@@ -38,13 +38,7 @@ public final class ThingsNetwork {
 
     public static void init() {
         serverbound(0, OpenEnderChestPacket.class, (packet, buffer) -> {}, buffer -> new OpenEnderChestPacket(),
-                (packet, player) -> {
-                    if (ThingsEquipment.equipped(player, ThingsItems.ENDER_POUCH)) {
-                        player.openMenu(new SimpleMenuProvider((id, inventory, owner) ->
-                                ChestMenu.threeRows(id, inventory, owner.getEnderChestInventory()),
-                                Component.translatable("container.enderpouch")));
-                    }
-                });
+                (packet, player) -> openEnderPouch(player));
         serverbound(1, PlaceItemPacket.class, (packet, buffer) -> buffer.writeBlockHitResult(packet.target()),
                 buffer -> new PlaceItemPacket(buffer.readBlockHitResult()), ThingsNetwork::placeItem);
         serverbound(2, ToggleSocksJumpBoostPacket.class, (packet, buffer) -> {}, buffer -> new ToggleSocksJumpBoostPacket(),
@@ -131,4 +125,12 @@ public final class ThingsNetwork {
     public record OpenEnderChestPacket() {}
     public record PlaceItemPacket(BlockHitResult target) {}
     public record ToggleSocksJumpBoostPacket() {}
+
+    public static void openEnderPouch(net.minecraft.server.level.ServerPlayer player) {
+        if (ThingsEquipment.equipped(player, ThingsItems.ENDER_POUCH)) {
+            player.openMenu(new SimpleMenuProvider((id, inventory, owner) ->
+                    ChestMenu.threeRows(id, inventory, owner.getEnderChestInventory()),
+                    Component.translatable("container.enderpouch")));
+        }
+    }
 }
