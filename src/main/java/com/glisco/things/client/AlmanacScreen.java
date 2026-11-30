@@ -35,7 +35,7 @@ public final class AlmanacScreen {
 
     public static void open() {
         var client = Minecraft.getInstance();
-        client.setScreen(new BookViewScreen(new BookViewScreen.BookAccess(loadPages(client))));
+        client.gui.setScreen(new BookViewScreen(new BookViewScreen.BookAccess(loadPages(client))));
     }
 
     private static List<Component> loadPages(Minecraft client) {

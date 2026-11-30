@@ -3,7 +3,7 @@ package com.glisco.things.items.generic;
 import net.minecraft.world.item.Item;
 import com.glisco.things.Things;
 import com.glisco.things.items.ThingsItems;
-import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
@@ -22,12 +22,12 @@ public class BemptyUcketItem extends BucketItem {
     }
 
     public static void registerCauldronBehavior() {
-        CauldronInteraction.WATER.map().put(ThingsItems.BEMPTY_UCKET, (state, world, pos, player, hand, stack) -> {
-            return CauldronInteraction.fillBucket(state, world, pos, player, hand, stack, stack.copy(), blockState -> blockState.getValue(LayeredCauldronBlock.LEVEL) == 3, SoundEvents.BUCKET_FILL);
+        CauldronInteractions.WATER.put(ThingsItems.BEMPTY_UCKET, (state, world, pos, player, hand, stack) -> {
+            return CauldronInteractions.fillBucket(state, world, pos, player, hand, stack, stack.copy(), blockState -> blockState.getValue(LayeredCauldronBlock.LEVEL) == 3, SoundEvents.BUCKET_FILL);
         });
 
-        CauldronInteraction.LAVA.map().put(ThingsItems.BEMPTY_UCKET, (state, world, pos, player, hand, stack) -> {
-            return CauldronInteraction.fillBucket(state, world, pos, player, hand, stack, stack.copy(), blockState -> true, SoundEvents.BUCKET_FILL_LAVA);
+        CauldronInteractions.LAVA.put(ThingsItems.BEMPTY_UCKET, (state, world, pos, player, hand, stack) -> {
+            return CauldronInteractions.fillBucket(state, world, pos, player, hand, stack, stack.copy(), blockState -> true, SoundEvents.BUCKET_FILL_LAVA);
         });
     }
 

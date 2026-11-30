@@ -17,8 +17,7 @@ import net.minecraft.world.level.Level;
 
 public class SockUpgradeRecipe extends CustomRecipe {
 
-    public SockUpgradeRecipe(CraftingBookCategory category) {
-        super(category);
+    public SockUpgradeRecipe() {
     }
 
     @Override
@@ -30,7 +29,7 @@ public class SockUpgradeRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider lookup) {
+    public ItemStack assemble(CraftingInput input) {
         ItemStack socc = null;
 
         for (int i = 0; i < input.size(); i++) {
@@ -69,5 +68,6 @@ public class SockUpgradeRecipe extends CustomRecipe {
         public static final Type INSTANCE = new Type();
     }
 
-    public static final RecipeSerializer<SockUpgradeRecipe> SERIALIZER = new CustomRecipe.Serializer<>(SockUpgradeRecipe::new);
+    public static final RecipeSerializer<SockUpgradeRecipe> SERIALIZER = new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(SockUpgradeRecipe::new),
+            net.minecraft.network.codec.StreamCodec.unit(new SockUpgradeRecipe()));
 }

@@ -1,7 +1,7 @@
 package com.glisco.things.text;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 
 public record AgglomerationTooltipComponent(AgglomerationTooltipData data) implements ClientTooltipComponent {
@@ -14,10 +14,10 @@ public record AgglomerationTooltipComponent(AgglomerationTooltipData data) imple
     }
 
     @Override
-    public void renderImage(Font font, int x, int y, int width, int height, GuiGraphics graphics) {
+    public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
         int itemX = x + font.width(data.beginningText());
-        graphics.drawString(font, data.beginningText(), x, y + 4, -1);
-        graphics.renderFakeItem(data.stack(), itemX, y);
-        graphics.drawString(font, data.endText(), itemX + 18, y + 4, -1);
+        graphics.text(font, data.beginningText(), x, y + 4, -1);
+        graphics.fakeItem(data.stack(), itemX, y);
+        graphics.text(font, data.endText(), itemX + 18, y + 4, -1);
     }
 }

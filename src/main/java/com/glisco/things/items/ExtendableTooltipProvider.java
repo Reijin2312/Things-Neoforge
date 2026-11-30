@@ -1,8 +1,6 @@
 package com.glisco.things.items;
 
 import com.mojang.serialization.MapCodec;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -21,25 +19,21 @@ public interface ExtendableTooltipProvider {
 
     String tooltipTranslationKey();
 
-    @OnlyIn(Dist.CLIENT)
     default boolean hasExtendedTooltip() {
         return true;
     }
 
-    @OnlyIn(Dist.CLIENT)
     default void tryAppend(List<Component> tooltip) {
-        if (!this.hasExtendedTooltip()) return;
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isDedicatedServer() || !this.hasExtendedTooltip()) return;
 
         if (Minecraft.getInstance().hasShiftDown()) this.append(tooltip);
         else tooltip.add(TOOLTIP_HINT);
     }
 
-    @OnlyIn(Dist.CLIENT)
     default void append(List<Component> tooltip) {
         this.appendWrapped(tooltip, Component.translatable(this.tooltipTranslationKey()));
     }
 
-    @OnlyIn(Dist.CLIENT)
     default void appendWrapped(List<Component> tooltip, Component toAppend) {
         Minecraft.getInstance().font.getSplitter().splitLines(toAppend, 220, Style.EMPTY.applyFormat(ChatFormatting.GRAY))
                 .stream()
