@@ -75,6 +75,35 @@ public final class ThingsGameTests {
         }
         helper.assertTrue(helper.getLevel().registryAccess().lookupOrThrow(Registries.PLACED_FEATURE)
                 .get(ResourceKey.create(Registries.PLACED_FEATURE, Things.id("ore_gleaming"))).isPresent(), "Missing gleaming ore placement");
+        var pickaxe = new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+        var silkTouch = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH);
+        for (var ore : java.util.List.of(ThingsBlocks.GLEAMING_ORE, ThingsBlocks.DEEPSLATE_GLEAMING_ORE)) {
+            var state = ore.defaultBlockState();
+            var plainDrops = net.minecraft.world.level.block.Block.getDrops(state, helper.getLevel(),
+                    BlockPos.ZERO, null, null, pickaxe);
+            helper.assertTrue(plainDrops.size() == 1 && plainDrops.getFirst().is(ThingsItems.GLEAMING_POWDER),
+                    "A normal pickaxe should drop gleaming powder");
+            var silkPickaxe = pickaxe.copy();
+            silkPickaxe.enchant(silkTouch, 1);
+            var silkDrops = net.minecraft.world.level.block.Block.getDrops(state, helper.getLevel(),
+                    BlockPos.ZERO, null, null, silkPickaxe);
+            helper.assertTrue(silkDrops.size() == 1 && silkDrops.getFirst().is(ore.asItem()),
+                    "Silk Touch should drop the ore block");
+        }
+        var brewingKey = ResourceKey.create(
+                Registries.RECIPE, Things.id("recall_potion"));
+        var brewing = recipes.byKey(brewingKey).orElseThrow().value();
+        helper.assertTrue(brewing instanceof net.minecraft.world.item.crafting.BrewingRecipe,
+                "Recall Potion must load as a brewing recipe");
+        var recipe = (net.minecraft.world.item.crafting.BrewingRecipe) brewing;
+        var awkward = net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                net.minecraft.world.item.Items.POTION, net.minecraft.world.item.alchemy.Potions.AWKWARD);
+        var ingredient = Things.recallPotionIngredient();
+        helper.assertTrue(ingredient != null, "Recall Potion needs a configured ingredient");
+        var brewInput = new net.minecraft.world.item.crafting.BrewingInput(awkward, new ItemStack(ingredient));
+        helper.assertTrue(recipe.matches(brewInput) && recipe.assemble(brewInput).is(ThingsItems.RECALL_POTION),
+                "Recall Potion recipe must brew from an awkward potion");
         helper.assertTrue(ThingsItems.THINGS_ALMANAC instanceof com.glisco.things.items.generic.AlmanacItem,
                 "Almanac must use its original item");
         helper.succeed();

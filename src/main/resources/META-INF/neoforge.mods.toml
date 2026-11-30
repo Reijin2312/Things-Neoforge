@@ -9,7 +9,7 @@ displayName = "Things"
 authors = "glisco, Raijin"
 credits = "Pois1x, Noaaan, naschhorn, pvpTurtle, BasiqueEvangelist, esi0rot and Wisp Forest"
 description = "Accessories, tools and utilities that expand on vanilla gameplay."
-logoFile = "assets/things/icon.png"
+iconFile = "assets/things/icon.png"
 
 [[dependencies.things]]
 modId = "neoforge"
