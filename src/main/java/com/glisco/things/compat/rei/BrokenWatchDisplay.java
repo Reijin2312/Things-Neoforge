@@ -19,6 +19,21 @@ public class BrokenWatchDisplay implements Display {
     private final List<EntryIngredient> outputs = List.of(EntryIngredients.of(ThingsItems.BROKEN_WATCH));
 
     @Override
+    public java.util.Optional<net.minecraft.resources.Identifier> getDisplayLocation() {
+        return java.util.Optional.empty();
+    }
+
+    private static final me.shedaniel.rei.api.common.display.DisplaySerializer<BrokenWatchDisplay> SERIALIZER =
+            me.shedaniel.rei.api.common.display.DisplaySerializer.of(
+                    com.mojang.serialization.MapCodec.unit(BrokenWatchDisplay::new),
+                    net.minecraft.network.codec.StreamCodec.unit(new BrokenWatchDisplay()));
+
+    @Override
+    public me.shedaniel.rei.api.common.display.DisplaySerializer<BrokenWatchDisplay> getSerializer() {
+        return SERIALIZER;
+    }
+
+    @Override
     public List<EntryIngredient> getInputEntries() {
         return this.inputs;
     }

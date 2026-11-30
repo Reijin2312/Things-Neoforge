@@ -1,5 +1,6 @@
 package com.glisco.things.blocks;
 
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -14,9 +15,9 @@ import java.util.List;
 
 public class DiamondPressurePlateBlock extends PressurePlateBlock {
 
-    protected DiamondPressurePlateBlock() {
+    protected DiamondPressurePlateBlock(BlockBehaviour.Properties properties) {
         super(BlockSetType.IRON,
-                Properties.ofFullCopy(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE).sound(SoundType.METAL).mapColor(MapColor.DIAMOND));
+                properties.sound(SoundType.METAL).mapColor(MapColor.DIAMOND));
     }
 
     @Override

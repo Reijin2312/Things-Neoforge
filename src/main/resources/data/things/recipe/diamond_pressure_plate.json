@@ -4,9 +4,7 @@
     "dd"
   ],
   "key": {
-    "d": {
-      "item": "minecraft:diamond"
-    }
+    "d": "minecraft:diamond"
   },
   "result": {
     "id": "things:diamond_pressure_plate"

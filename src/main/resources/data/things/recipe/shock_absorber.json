@@ -1,22 +1,16 @@
 {
-    "type": "minecraft:crafting_shaped",
-    "pattern": [
-        "WCW",
-        "CPC",
-        "WCW"
-    ],
-    "key": {
-        "W": {
-            "tag": "minecraft:wool"
-        },
-        "C": {
-            "item": "things:gleaming_compound"
-        },
-        "P": {
-            "item": "minecraft:phantom_membrane"
-        }
-    },
-    "result": {
-        "id": "things:shock_absorber"
-    }
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WCW",
+    "CPC",
+    "WCW"
+  ],
+  "key": {
+    "W": "#minecraft:wool",
+    "C": "things:gleaming_compound",
+    "P": "minecraft:phantom_membrane"
+  },
+  "result": {
+    "id": "things:shock_absorber"
+  }
 }

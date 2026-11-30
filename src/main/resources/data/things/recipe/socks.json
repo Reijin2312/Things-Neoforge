@@ -6,12 +6,8 @@
     "# #"
   ],
   "key": {
-    "#": {
-      "tag": "minecraft:wool"
-    },
-    "g": {
-      "item": "things:gleaming_powder"
-    }
+    "#": "#minecraft:wool",
+    "g": "things:gleaming_powder"
   },
   "result": {
     "id": "things:socks",

@@ -3,9 +3,9 @@
 Things adds small tools and equipable accessories to vanilla Minecraft. It includes the Displacement Tome,
 Ender Pouch, Bater Wucket, gleaming ore and fixtures, and the Things Almanac.
 
-This branch targets Minecraft **1.21.1** on **NeoForge**. It requires the NeoForge builds of
-Accessories, owo-lib and Patchouli. Roughly Enough Items is optional. The Almanac uses Patchouli
-and keeps the articles and recipes from the original Lavender book.
+This branch targets Minecraft **1.21.11** on **NeoForge**. It uses Curios for equipment.
+The Things Almanac opens through Minecraft's book screen and uses the original articles and recipes.
+Roughly Enough Items is optional.
 
 ## Build and verify
 

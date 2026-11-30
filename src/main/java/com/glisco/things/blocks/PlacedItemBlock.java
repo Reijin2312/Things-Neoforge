@@ -1,5 +1,7 @@
 package com.glisco.things.blocks;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.*;
 import net.minecraft.core.BlockPos;
@@ -20,7 +22,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -28,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class PlacedItemBlock extends BaseEntityBlock {
 
-    public static DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
     private final VoxelShape OUTLINE_SHAPE_DOWN = Block.box(5, 0, 5, 11, 1, 11);
     private final VoxelShape OUTLINE_SHAPE_UP = Block.box(5, 15, 5, 11, 16, 11);
@@ -38,8 +40,8 @@ public class PlacedItemBlock extends BaseEntityBlock {
     private final VoxelShape OUTLINE_SHAPE_WEST = Block.box(0, 5, 5, 1, 11, 11);
     private final VoxelShape EMPTY_SHAPE = Block.box(0, 0, 0, 0, 0, 0);
 
-    public PlacedItemBlock() {
-        super(Properties.of().noOcclusion().strength(-1).sound(SoundType.METAL));
+    public PlacedItemBlock(BlockBehaviour.Properties properties) {
+        super(properties.noOcclusion().strength(-1).sound(SoundType.METAL));
     }
 
     @Nullable
@@ -86,12 +88,17 @@ public class PlacedItemBlock extends BaseEntityBlock {
 
     @Override
     public void attack(BlockState state, Level world, BlockPos pos, Player player) {
-        player.getInventory().placeItemBackInInventory(((PlacedItemBlockEntity) world.getBlockEntity(pos)).getItem());
-        world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        if (!world.isClientSide() && world.getBlockEntity(pos) instanceof PlacedItemBlockEntity placed) {
+            var item = placed.getItem();
+            placed.setItem(ItemStack.EMPTY);
+            player.getInventory().placeItemBackInInventory(item);
+            world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        }
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState newState, LevelAccessor world, BlockPos pos, BlockPos posFrom) {
+    protected BlockState updateShape(BlockState state, LevelReader world, net.minecraft.world.level.ScheduledTickAccess ticks,
+                                     BlockPos pos, Direction direction, BlockPos posFrom, BlockState newState, RandomSource random) {
         return direction == state.getValue(FACING) && !state.canSurvive(world, pos) ? Blocks.AIR.defaultBlockState() : state;
     }
 
@@ -103,24 +110,16 @@ public class PlacedItemBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
-        if (state.getBlock() != newState.getBlock()) {
-            Containers.dropItemStack(world, pos.getX(), pos.getY(), pos.getZ(), ((PlacedItemBlockEntity) world.getBlockEntity(pos)).getItem());
-            super.onRemove(state, world, pos, newState, moved);
-        }
-    }
-
-    @Override
-    public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state, boolean includeData) {
         if (world.getBlockEntity(pos) instanceof PlacedItemBlockEntity placedItem) {
             return placedItem.getItem().copy();
         } else {
-            return super.getCloneItemStack(world, pos, state);
+            return super.getCloneItemStack(world, pos, state, includeData);
         }
     }
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return null;
+        return simpleCodec(PlacedItemBlock::new);
     }
 }

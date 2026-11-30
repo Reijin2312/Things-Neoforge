@@ -21,6 +21,8 @@ def verify_artifact():
         "data/things/patchouli_books/almanac/book.json",
         "assets/things/patchouli_books/almanac/en_us/entries/items/displacement_tome.json",
         "assets/things/owo_ui/displacement_tome.xml",
+        "assets/things/almanac/recipes.json",
+        "assets/things/items/displacement_tome.json",
         "things.mixins.json",
         "LICENSE",
     ]

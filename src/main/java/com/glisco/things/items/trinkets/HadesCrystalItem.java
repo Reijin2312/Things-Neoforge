@@ -1,13 +1,11 @@
 package com.glisco.things.items.trinkets;
 
+import net.minecraft.world.item.Item;
 import com.glisco.things.Things;
 import com.glisco.things.client.SimplePlayerTrinketRenderer;
 import com.glisco.things.items.TrinketItemWithOptionalTooltip;
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.wispforest.accessories.api.client.AccessoryRenderer;
-import io.wispforest.accessories.api.client.Side;
-import io.wispforest.accessories.api.slot.SlotReference;
-import io.wispforest.owo.itemgroup.OwoItemSettings;
+import top.theillusivec4.curios.api.SlotContext;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.model.HumanoidModel;
@@ -17,25 +15,27 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
-public class HadesCrystalItem extends TrinketItemWithOptionalTooltip implements SimplePlayerTrinketRenderer {
+public class HadesCrystalItem extends TrinketItemWithOptionalTooltip {
 
-    public HadesCrystalItem() {
-        super(new OwoItemSettings().maxCount(1).fireproof());
+    public HadesCrystalItem(Item.Properties properties) {
+        super(properties.stacksTo(1).fireResistant());
     }
 
     @Override
-    public void tick(ItemStack stack, SlotReference reference) {
+    public void tick(ItemStack stack, SlotContext reference, net.minecraft.world.entity.LivingEntity wearer) {
         if (!(reference.entity() instanceof ServerPlayer player)) return;
 
         player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 5, 0, true, false, true));
         if (player.isOnFire()) player.setRemainingFireTicks(0);
     }
 
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public <M extends LivingEntity> void align(ItemStack stack, SlotReference reference, HumanoidModel<M> model, PoseStack matrices) {
-        AccessoryRenderer.transformToModelPart(matrices, model.body, 0, 0.65, 1);
-        matrices.scale(.5f, .5f, .5f);
-        matrices.translate(0, 0, 0.025);
+    public static final class Renderer implements SimplePlayerTrinketRenderer {
+        @Override
+        @OnlyIn(Dist.CLIENT)
+        public void align(ItemStack stack, SlotContext reference, HumanoidModel<?> model, PoseStack matrices) {
+            SimplePlayerTrinketRenderer.moveToPart(matrices, model.body, 0, 0.65, 1);
+            matrices.scale(.5f, .5f, .5f);
+            matrices.translate(0, 0, 0.025);
+        }
     }
 }

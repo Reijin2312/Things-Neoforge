@@ -5,9 +5,7 @@
     " b "
   ],
   "key": {
-    "b": {
-      "item": "minecraft:bucket"
-    }
+    "b": "minecraft:bucket"
   },
   "result": {
     "id": "things:bempty_ucket"

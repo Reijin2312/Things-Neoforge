@@ -1,6 +1,10 @@
 package com.glisco.things.blocks;
 
-import io.wispforest.owo.ops.WorldOps;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -32,27 +36,34 @@ public class PlacedItemBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-
-        if (!item.isEmpty()) {
-            tag.put("item", item.save(registries));
-        }
-        tag.putInt("rotation", rotation);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        if (!item.isEmpty()) output.store("item", ItemStack.CODEC, item);
+        output.putInt("rotation", rotation);
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-
-        this.item = ItemStack.parseOptional(registries, tag.getCompound("item"));
-        this.rotation = tag.getInt("rotation");
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        item = input.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        rotation = input.getIntOr("rotation", 0);
     }
 
     @Override
     public void setChanged() {
         super.setChanged();
-        WorldOps.updateIfOnServer(level, worldPosition);
+        if (level != null && !level.isClientSide()) {
+            var state = getBlockState();
+            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (level != null && !level.isClientSide() && !item.isEmpty()) {
+            net.minecraft.world.Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), item);
+        }
+        super.preRemoveSideEffects(pos, state);
     }
 
     public int getRotation() {
@@ -78,8 +89,8 @@ public class PlacedItemBlockEntity extends BlockEntity {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        var tag = new CompoundTag();
-        this.saveAdditional(tag, registries);
-        return tag;
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        this.saveAdditional(output);
+        return output.buildResult();
     }
 }

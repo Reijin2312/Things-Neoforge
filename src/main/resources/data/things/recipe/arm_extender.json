@@ -1,28 +1,18 @@
 {
-    "type": "minecraft:crafting_shaped",
-    "pattern": [
-        "RNP",
-        "ICI",
-        "PNR"
-    ],
-    "key": {
-        "R": {
-            "item": "minecraft:redstone_block"
-        },
-        "N": {
-            "item": "minecraft:netherite_ingot"
-        },
-        "I": {
-            "item": "minecraft:iron_ingot"
-        },
-        "C": {
-            "item": "things:gleaming_compound"
-        },
-        "P": {
-            "item": "minecraft:piston"
-        }
-    },
-    "result": {
-        "id": "things:arm_extender"
-    }
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RNP",
+    "ICI",
+    "PNR"
+  ],
+  "key": {
+    "R": "minecraft:redstone_block",
+    "N": "minecraft:netherite_ingot",
+    "I": "minecraft:iron_ingot",
+    "C": "things:gleaming_compound",
+    "P": "minecraft:piston"
+  },
+  "result": {
+    "id": "things:arm_extender"
+  }
 }

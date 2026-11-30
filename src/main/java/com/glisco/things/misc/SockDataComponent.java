@@ -3,16 +3,10 @@ package com.glisco.things.misc;
 import com.glisco.things.Things;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import org.jetbrains.annotations.NotNull;
-import net.neoforged.neoforge.common.util.INBTSerializable;
-import net.minecraft.core.HolderLookup;
 
-public class SockDataComponent implements INBTSerializable<CompoundTag> {
+public class SockDataComponent implements net.neoforged.neoforge.common.util.ValueIOSerializable {
 
     private final Player bearer;
 
@@ -57,29 +51,22 @@ public class SockDataComponent implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider registries, CompoundTag tag) {
-        this.speedModification = tag.getFloat("SpeedModification");
-
-        this.sockSpeeds.clear();
-        tag.getList("SockSpeeds", Tag.TAG_COMPOUND).forEach(element -> {
-            var nbt = (CompoundTag) element;
-            this.sockSpeeds.put(nbt.getInt("Slot"), nbt.getInt("Speed"));
-        });
+    public void deserialize(net.minecraft.world.level.storage.ValueInput input) {
+        speedModification = input.getFloatOr("SpeedModification", 0);
+        sockSpeeds.clear();
+        for (var speed : input.childrenListOrEmpty("SockSpeeds")) {
+            sockSpeeds.put(speed.getIntOr("Slot", 0), speed.getIntOr("Speed", 0));
+        }
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderLookup.Provider registries) {
-        CompoundTag tag = new CompoundTag();
-        tag.putFloat("SpeedModification", speedModification);
-
-        var list = new ListTag();
-        this.sockSpeeds.forEach((slot, speed) -> {
-            var nbt = new CompoundTag();
-            nbt.putInt("Slot", slot);
-            nbt.putInt("Speed", speed);
-            list.add(nbt);
+    public void serialize(net.minecraft.world.level.storage.ValueOutput output) {
+        output.putFloat("SpeedModification", speedModification);
+        var speeds = output.childrenList("SockSpeeds");
+        sockSpeeds.forEach((slot, speed) -> {
+            var entry = speeds.addChild();
+            entry.putInt("Slot", slot);
+            entry.putInt("Speed", speed);
         });
-        tag.put("SockSpeeds", list);
-        return tag;
     }
 }

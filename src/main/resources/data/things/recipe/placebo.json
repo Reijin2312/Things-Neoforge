@@ -6,30 +6,14 @@
     "DMP"
   ],
   "key": {
-    "#": {
-      "item": "minecraft:sugar"
-    },
-    "N": {
-      "item": "minecraft:nether_wart"
-    },
-    "D": {
-      "item": "things:gleaming_powder"
-    },
-    "G": {
-      "item": "minecraft:glistering_melon_slice"
-    },
-    "B": {
-      "item": "minecraft:bone_meal"
-    },
-    "X": {
-      "item": "minecraft:ghast_tear"
-    },
-    "M": {
-      "item": "minecraft:magma_cream"
-    },
-    "P": {
-      "item": "minecraft:phantom_membrane"
-    }
+    "#": "minecraft:sugar",
+    "N": "minecraft:nether_wart",
+    "D": "things:gleaming_powder",
+    "G": "minecraft:glistering_melon_slice",
+    "B": "minecraft:bone_meal",
+    "X": "minecraft:ghast_tear",
+    "M": "minecraft:magma_cream",
+    "P": "minecraft:phantom_membrane"
   },
   "result": {
     "id": "things:placebo",

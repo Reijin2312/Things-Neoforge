@@ -10,16 +10,10 @@ import com.glisco.things.items.trinkets.AgglomerationItem;
 import com.glisco.things.misc.*;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.brigadier.arguments.FloatArgumentType;
-import io.wispforest.owo.Owo;
-import io.wispforest.owo.particles.ClientParticles;
-import io.wispforest.owo.particles.systems.ParticleSystem;
-import io.wispforest.owo.particles.systems.ParticleSystemController;
-import io.wispforest.owo.util.Maldenhagen;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.flag.FeatureFlags;
@@ -71,21 +65,15 @@ public final class Things {
     public static final TagKey<Item> DISPLACEMENT_TOME_FUELS = TagKey.create(Registries.ITEM, id("displacement_tome_fuels"));
     public static final TagKey<Item> ENCHANTABLE_WITH_RETRIBUTION = TagKey.create(Registries.ITEM, id("enchantable/retribution"));
 
-    private static final ParticleSystemController CONTROLLER = new ParticleSystemController(id("particles"));
-    public static final ParticleSystem<Void> TOGGLE_JUMP_BOOST_PARTICLES = CONTROLLER.register(Void.class, (world, pos, data) -> {
-        ClientParticles.setParticleCount(25);
-        ClientParticles.spawnPrecise(ParticleTypes.WAX_OFF, world, pos.add(0, 1, 0), 1, 2, 1);
-    });
-
     public Things(IEventBus bus) {
         ATTACHMENTS.register(bus);
         bus.addListener(this::register);
         bus.addListener(this::setup);
         bus.addListener(this::registerCapabilities);
-        if (Owo.DEBUG) {
+        if (Boolean.getBoolean("owo.debug")) {
             NeoForge.EVENT_BUS.addListener(this::registerDebugCommands);
         }
-        ThingsNetwork.init();
+        bus.addListener(ThingsNetwork::register);
     }
 
     private void register(RegisterEvent event) {
@@ -111,14 +99,15 @@ public final class Things {
             helper.register(id("jumpy_sock_crafting"), JumpySocksRecipe.Type.INSTANCE);
         });
         event.register(Registries.RECIPE_SERIALIZER, helper -> {
-            helper.register(id("sock_upgrade_crafting"), SockUpgradeRecipe.Serializer.INSTANCE);
-            helper.register(id("jumpy_sock_crafting"), JumpySocksRecipe.Serializer.INSTANCE);
-            helper.register(id("agglomerate"), AgglomerateRecipe.Serializer.INSTANCE);
+            helper.register(id("sock_upgrade_crafting"), SockUpgradeRecipe.SERIALIZER);
+            helper.register(id("jumpy_sock_crafting"), JumpySocksRecipe.SERIALIZER);
+            helper.register(id("agglomerate"), AgglomerateRecipe.SERIALIZER);
         });
         event.register(Registries.MOB_EFFECT, helper -> helper.register(id("momentum"), MOMENTUM));
         event.register(Registries.MENU, helper -> helper.register(id("displacement_tome"), DISPLACEMENT_TOME_SCREEN_HANDLER));
         event.register(Registries.TRIGGER_TYPE, helper -> helper.register(id("an_amazingly_expensive_mistake"), AN_AMAZINGLY_EXPENSIVE_MISTAKE_CRITERION));
         event.register(Registries.DATA_COMPONENT_TYPE, helper -> {
+            helper.register(id("agglomeration_contents"), AgglomerationItem.CONTENTS);
             helper.register(id("agglomeration_selected_stack"), AgglomerationItem.SelectedStackComponent.COMPONENT_TYPE);
             helper.register(id("container_key_lock"), ContainerKeyItem.LOCK);
             helper.register(id("displacement_tome_fuel"), DisplacementTomeItem.FUEL);
@@ -134,10 +123,10 @@ public final class Things {
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerItem(Capabilities.FluidHandler.ITEM,
-                (stack, context) -> new WucketFluidHandler(stack, true), ThingsItems.BATER_WUCKET);
-        event.registerItem(Capabilities.FluidHandler.ITEM,
-                (stack, context) -> new WucketFluidHandler(stack, false), ThingsItems.BEMPTY_UCKET);
+        event.registerItem(Capabilities.Fluid.ITEM,
+                (stack, context) -> new WucketFluidHandler(true), ThingsItems.BATER_WUCKET);
+        event.registerItem(Capabilities.Fluid.ITEM,
+                (stack, context) -> new WucketFluidHandler(false), ThingsItems.BEMPTY_UCKET);
     }
 
     private void registerDebugCommands(RegisterCommandsEvent event) {
@@ -162,7 +151,7 @@ public final class Things {
         return BuiltInRegistries.ITEM.getOptional(CONFIG.recallPotionIngredient()).orElse(null);
     }
 
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }

@@ -1,33 +1,23 @@
 package com.glisco.things.text;
 
-import io.wispforest.owo.ui.base.BaseOwoTooltipComponent;
-import io.wispforest.owo.ui.component.Components;
-import io.wispforest.owo.ui.container.Containers;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.Sizing;
-import io.wispforest.owo.ui.core.VerticalAlignment;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 
-public final class AgglomerationTooltipComponent extends BaseOwoTooltipComponent<FlowLayout> {
-    public AgglomerationTooltipComponent(AgglomerationTooltipData data) {
-        super(() -> create(data.beginningText(), data.stack(), data.endText()));
+public record AgglomerationTooltipComponent(AgglomerationTooltipData data) implements ClientTooltipComponent {
+    @Override
+    public int getHeight(Font font) { return 17; }
+
+    @Override
+    public int getWidth(Font font) {
+        return font.width(data.beginningText()) + 18 + font.width(data.endText());
     }
 
-    private static FlowLayout create(Component beginningText, ItemStack stack, Component endText) {
-        var layout = Containers.horizontalFlow(Sizing.content(), Sizing.content());
-
-        layout.child(Components.label(beginningText))
-                .child(Components.item(stack)
-                        .sizing(Sizing.fixed(10))
-                        .margins(Insets.of(0,0,-2,2))
-                )
-                .child(Components.label(endText));
-
-        layout.verticalAlignment(VerticalAlignment.CENTER)
-                .margins(Insets.of(0, 1, 0, 0));
-
-        return layout;
+    @Override
+    public void renderImage(Font font, int x, int y, int width, int height, GuiGraphics graphics) {
+        int itemX = x + font.width(data.beginningText());
+        graphics.drawString(font, data.beginningText(), x, y + 4, -1);
+        graphics.renderFakeItem(data.stack(), itemX, y);
+        graphics.drawString(font, data.endText(), itemX + 18, y + 4, -1);
     }
 }

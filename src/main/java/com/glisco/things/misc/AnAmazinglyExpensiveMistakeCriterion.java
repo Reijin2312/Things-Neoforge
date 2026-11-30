@@ -1,14 +1,11 @@
 package com.glisco.things.misc;
 
 import com.mojang.serialization.Codec;
-import io.wispforest.endec.SerializationAttributes;
-import io.wispforest.endec.SerializationContext;
-import io.wispforest.endec.impl.StructEndecBuilder;
-import io.wispforest.owo.serialization.CodecUtils;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
 import net.minecraft.server.level.ServerPlayer;
 
 public class AnAmazinglyExpensiveMistakeCriterion extends SimpleCriterionTrigger<AnAmazinglyExpensiveMistakeCriterion.Conditions> {
@@ -22,22 +19,9 @@ public class AnAmazinglyExpensiveMistakeCriterion extends SimpleCriterionTrigger
         return Conditions.CODEC;
     }
 
-    public static class Conditions implements SimpleCriterionTrigger.SimpleInstance {
-
-        public static final Codec<Conditions> CODEC = CodecUtils.toCodec(StructEndecBuilder.of(
-                CodecUtils.toEndec(EntityPredicate.ADVANCEMENT_CODEC).optionalFieldOf("player", c -> c.playerPredicate, (ContextAwarePredicate) null),
-                Conditions::new
-        ), SerializationContext.attributes(SerializationAttributes.HUMAN_READABLE));
-
-        private final ContextAwarePredicate playerPredicate;
-
-        public Conditions(ContextAwarePredicate playerPredicate) {
-            this.playerPredicate = playerPredicate;
-        }
-
-        @Override
-        public Optional<ContextAwarePredicate> player() {
-            return Optional.ofNullable(this.playerPredicate);
-        }
+    public record Conditions(Optional<ContextAwarePredicate> player) implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<Conditions> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Conditions::player)
+        ).apply(instance, Conditions::new));
     }
 }

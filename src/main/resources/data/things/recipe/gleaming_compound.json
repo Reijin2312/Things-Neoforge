@@ -6,12 +6,8 @@
     " p "
   ],
   "key": {
-    "d": {
-      "item": "minecraft:diamond"
-    },
-    "p": {
-      "item": "things:gleaming_powder"
-    }
+    "d": "minecraft:diamond",
+    "p": "things:gleaming_powder"
   },
   "result": {
     "id": "things:gleaming_compound"

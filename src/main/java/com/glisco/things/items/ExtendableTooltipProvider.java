@@ -30,7 +30,7 @@ public interface ExtendableTooltipProvider {
     default void tryAppend(List<Component> tooltip) {
         if (!this.hasExtendedTooltip()) return;
 
-        if (Screen.hasShiftDown()) this.append(tooltip);
+        if (Minecraft.getInstance().hasShiftDown()) this.append(tooltip);
         else tooltip.add(TOOLTIP_HINT);
     }
 
@@ -50,7 +50,6 @@ public interface ExtendableTooltipProvider {
 
     record VisitableTextContent(FormattedText content) implements ComponentContents {
 
-        private static final Type<VisitableTextContent> DUMMY_TYPE = new Type<>(MapCodec.unit(new VisitableTextContent(FormattedText.EMPTY)), "idwtialsimmoedm:visitable_text");
 
         @Override
         public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> visitor, Style style) {
@@ -63,8 +62,8 @@ public interface ExtendableTooltipProvider {
         }
 
         @Override
-        public Type<?> type() {
-            return DUMMY_TYPE;
+        public MapCodec<? extends ComponentContents> codec() {
+            return MapCodec.unit(this);
         }
     }
 }

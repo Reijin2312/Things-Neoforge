@@ -1,6 +1,6 @@
 package com.glisco.things.items;
 
-import io.wispforest.accessories.api.AccessoryItem;
+import com.glisco.things.compat.curios.ThingsCurioItem;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.network.chat.Component;
@@ -9,7 +9,7 @@ import net.minecraft.world.item.TooltipFlag;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class TrinketItemWithOptionalTooltip extends AccessoryItem implements ExtendableTooltipProvider {
+public abstract class TrinketItemWithOptionalTooltip extends ThingsCurioItem implements ExtendableTooltipProvider {
 
     public TrinketItemWithOptionalTooltip(Properties settings) {
         super(settings);
@@ -21,11 +21,11 @@ public abstract class TrinketItemWithOptionalTooltip extends AccessoryItem imple
     }
 
     @Override
-    public void getExtraTooltip(ItemStack stack, List<Component> tooltips, TooltipContext tooltipContext, TooltipFlag tooltipType) {
+    public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltips, TooltipFlag tooltipType) {
         var extraData = new ArrayList<Component>();
 
         tryAppend(extraData);
 
-        tooltips.addAll(0, extraData);
+        extraData.forEach(tooltips);
     }
 }

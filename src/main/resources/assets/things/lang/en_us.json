@@ -17,11 +17,7 @@
   "item.things.bater_wucket": "Bater Wucket",
   "item.things.bempty_ucket": "Bempty Ucket",
   "item.things.ender_pouch": "Ender Pouch",
-  "item.things.ender_pouch.tooltip": [
-    {"text": "Press ", "color": "gray"},
-    {"index": 0, "color": "white"},
-    " to open ender Chest inventory"
-  ],
+  "item.things.ender_pouch.tooltip": "Press %1$s to open ender Chest inventory",
   "item.things.monocle": "Monocle",
   "item.things.monocle.tooltip": "Grants permanent Night Vision",
   "item.things.moss_necklace": "Mossy Necklace",
@@ -30,10 +26,7 @@
   "item.things.placebo.tooltip": "Grants a 25%% chance to not consume a potion when equipped",
   "item.things.displacement_tome": "Displacement Tome",
   "item.things.displacement_tome.tooltip": "A fancy tool used for teleportation. Right click onto Ender Pearls to charge",
-  "item.things.displacement_tome.tooltip.charges": [
-    {"text": "Charges: ", "color": "gray"},
-    {"index": 0, "color": "#5800FF"}
-  ],
+  "item.things.displacement_tome.tooltip.charges": "Charges: %1$s",
   "item.things.displacement_page": "Displacement Page",
   "item.things.mining_gloves": "Mining Glove",
   "item.things.mining_gloves.tooltip": "Grants permanent Haste II",
@@ -48,28 +41,15 @@
   "item.things.enchanted_wax_gland": "Enchanted Wax Gland",
   "item.things.enchanted_wax_gland.tooltip": "Makes you float in water. And apparently also really fast",
   "item.things.item_magnet": "Item Magnet",
-  "item.things.item_magnet.tooltip": [
-    {"text": "⚡ ", "color": "#8000ff"},
-    {"text": "Charge: ", "color": "gray"},
-    {"index": 0, "color": "dark_gray"}
-  ],
+  "item.things.item_magnet.tooltip": "⚡ Charge: %1$s",
   "item.things.consolation_cake.hint": "You may exchange this for a consolation cake",
-  "item.things.consolation_cake": [
-    {"italic": false, "text": ""},
-    {"text": "❤", "color": "#EB1D36"},
-    {"text": " Consolation Cake "},
-    {"text": "❤", "color": "#EB1D36"}
-  ],
+  "item.things.consolation_cake": "❤ Consolation Cake ❤",
   "item.things.rabbit_foot_charm": "Rabbit Foot Charm",
   "item.things.rabbit_foot_charm.tooltip": "Grants permanent Jump Boost II",
   "item.things.luck_of_the_irish": "Luck of the Irish",
   "item.things.luck_of_the_irish.tooltip": "Kinda turns Poisonous Potatoes into Golden Apples",
   "item.things.socks": "Socks",
-  "item.things.socks.tooltip": [
-    "Provides increased walking speed and optionally Jump Boost including step-assist. Press ",
-    {"index": 0, "color": "white"},
-    " to toggle Jump Boost"
-  ],
+  "item.things.socks.tooltip": "Provides increased walking speed and optionally Jump Boost including step-assist. Press %1$s to toggle Jump Boost",
   "item.things.socks.jumpy": "Jumpy",
   "item.things.socks.speed_0": "Average",
   "item.things.socks.speed_1": "Speedy",
@@ -95,31 +75,14 @@
   "trinkets.slot.feet.charm": "Charm",
   "category.things.things": "Things",
 
-  "gui.things.displacement_tome.charges": [
-    {"text": "Charges: ", "color": "gray"},
-    {"index": 0, "color": "white"}
-  ],
+  "gui.things.displacement_tome.charges": "Charges: %1$s",
   "gui.things.displacement_tome.edit_hint": "✎",
   "gui.things.displacement_tome.create": "Create",
   "gui.things.displacement_tome.rename": "Rename",
   "gui.things.displacement_tome.delete": "Delete",
-  "gui.things.displacement_tome.no_pages": [
-    "",
-    {"text": "! ", "color": "yellow", "bold": true},
-    {"text": "No Displacement Pages", "color": "gray"}
-  ],
+  "gui.things.displacement_tome.no_pages": "! No Displacement Pages",
 
-  "text.things.tooltip_hint": [
-    {
-      "text": "Hold ",
-      "color": "gray"
-    },
-    {
-      "text": "SHIFT",
-      "color": "gold"
-    },
-    " for more info"
-  ],
+  "text.things.tooltip_hint": "Hold SHIFT for more info",
   "text.things.crafting_component": "Crafting component",
 
   "key.things.openenderchest": "Open Ender Pouch",

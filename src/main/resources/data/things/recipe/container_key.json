@@ -5,15 +5,9 @@
     "nn "
   ],
   "key": {
-    "i": {
-      "item": "minecraft:iron_ingot"
-    },
-    "b": {
-      "item": "minecraft:iron_block"
-    },
-    "n": {
-      "item": "minecraft:gold_nugget"
-    }
+    "i": "minecraft:iron_ingot",
+    "b": "minecraft:iron_block",
+    "n": "minecraft:gold_nugget"
   },
   "result": {
     "id": "things:container_key"

@@ -4,7 +4,7 @@ license = "MIT"
 
 [[mods]]
 modId = "things"
-version = "0.4.2+1.21.1"
+version = "0.4.2+1.21.11"
 displayName = "Things"
 authors = "glisco, Raijin"
 credits = "Pois1x, Noaaan, naschhorn, pvpTurtle, BasiqueEvangelist, esi0rot and Wisp Forest"
@@ -14,42 +14,28 @@ logoFile = "assets/things/icon.png"
 [[dependencies.things]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.1.176,21.2)"
+versionRange = "[21.11.38-beta,22)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.things]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.1]"
+versionRange = "[1.21.11]"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.things]]
-modId = "accessories"
+modId = "curios"
 type = "required"
-versionRange = "[1.1.0-beta.54+1.21.1,)"
-ordering = "AFTER"
-side = "BOTH"
-
-[[dependencies.things]]
-modId = "owo"
-type = "required"
-versionRange = "[0.12.15.6-beta.1+1.21,)"
-ordering = "AFTER"
-side = "BOTH"
-
-[[dependencies.things]]
-modId = "patchouli"
-type = "required"
-versionRange = "[1.21.1-93,)"
+versionRange = "[14.0.0,15)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.things]]
 modId = "roughlyenoughitems"
 type = "optional"
-versionRange = "[16,)"
+versionRange = "[21.11,)"
 ordering = "AFTER"
 side = "CLIENT"
 

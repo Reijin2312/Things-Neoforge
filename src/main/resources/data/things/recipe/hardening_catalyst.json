@@ -6,21 +6,11 @@
     "SOn"
   ],
   "key": {
-    "n": {
-      "item": "minecraft:netherite_ingot"
-    },
-    "O": {
-      "item": "minecraft:obsidian"
-    },
-    "S": {
-      "item": "minecraft:shulker_shell"
-    },
-    "D": {
-      "item": "minecraft:diamond"
-    },
-    "N": {
-      "item": "minecraft:nether_star"
-    }
+    "n": "minecraft:netherite_ingot",
+    "O": "minecraft:obsidian",
+    "S": "minecraft:shulker_shell",
+    "D": "minecraft:diamond",
+    "N": "minecraft:nether_star"
   },
   "result": {
     "id": "things:hardening_catalyst"

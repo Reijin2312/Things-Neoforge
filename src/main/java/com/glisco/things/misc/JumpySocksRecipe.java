@@ -10,7 +10,6 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 
 public class JumpySocksRecipe extends CustomRecipe {
@@ -59,24 +58,13 @@ public class JumpySocksRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width > 1 && height > 1;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
-        return Serializer.INSTANCE;
+    public RecipeSerializer<JumpySocksRecipe> getSerializer() {
+        return SERIALIZER;
     }
 
     public static class Type implements RecipeType<JumpySocksRecipe> {
         public static final Type INSTANCE = new Type();
     }
 
-    public static class Serializer extends SimpleCraftingRecipeSerializer<JumpySocksRecipe> {
-        public static final Serializer INSTANCE = new Serializer();
-
-        private Serializer() {
-            super(JumpySocksRecipe::new);
-        }
-    }
+    public static final RecipeSerializer<JumpySocksRecipe> SERIALIZER = new CustomRecipe.Serializer<>(JumpySocksRecipe::new);
 }

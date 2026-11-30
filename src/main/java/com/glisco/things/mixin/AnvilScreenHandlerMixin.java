@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.Unbreakable;
+import net.minecraft.util.Unit;
 import org.apache.commons.lang3.StringUtils;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -52,7 +52,7 @@ public class AnvilScreenHandlerMixin {
         if (baseStack.has(DataComponents.UNBREAKABLE)) return;
 
         ItemStack newOutput = baseStack.copy();
-        newOutput.set(DataComponents.UNBREAKABLE, new Unbreakable(true));
+        newOutput.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
 
         if (!StringUtils.isBlank(itemName)) {
             newOutput.set(DataComponents.CUSTOM_NAME, Component.literal(itemName));

@@ -1,24 +1,18 @@
 package com.glisco.things.items.generic;
 
+import net.minecraft.world.item.Item;
 import com.glisco.things.Things;
 import com.glisco.things.ThingsNetwork;
 import com.glisco.things.items.ItemWithExtendableTooltip;
 import com.glisco.things.misc.DisplacementTomeScreenHandler;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.Codec;
-import io.wispforest.endec.Endec;
-import io.wispforest.endec.impl.StructEndecBuilder;
-import io.wispforest.owo.itemgroup.OwoItemSettings;
-import io.wispforest.owo.ops.WorldOps;
-import io.wispforest.owo.serialization.CodecUtils;
-import io.wispforest.owo.serialization.endec.MinecraftEndecs;
-import org.jetbrains.annotations.Nullable;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
@@ -28,7 +22,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -41,22 +35,17 @@ import net.minecraft.world.phys.Vec3;
 
 public class DisplacementTomeItem extends ItemWithExtendableTooltip {
 
-    private static final Endec<ImmutableMap<String, Target>> TARGETS_ENDEC = Target.ENDEC
-            .mapOf()
-            .xmap(ImmutableMap::copyOf, map -> map);
-
     public static final DataComponentType<Integer> FUEL = DataComponentType.<Integer>builder()
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
                     .build();
 
     public static final DataComponentType<ImmutableMap<String, Target>> TARGETS = DataComponentType.<ImmutableMap<String, Target>>builder()
-                    .persistent(CodecUtils.toCodec(TARGETS_ENDEC))
-                    .networkSynchronized(CodecUtils.toPacketCodec(TARGETS_ENDEC))
+                    .persistent(Codec.unboundedMap(Codec.STRING, Target.CODEC).xmap(ImmutableMap::copyOf, map -> map))
                     .build();
 
-    public DisplacementTomeItem() {
-        super(new OwoItemSettings().maxCount(1)
+    public DisplacementTomeItem(Item.Properties properties) {
+        super(properties.stacksTo(1)
                 .component(TARGETS, ImmutableMap.of())
                 .component(FUEL, 0));
     }
@@ -126,39 +115,40 @@ public class DisplacementTomeItem extends ItemWithExtendableTooltip {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
         if (user instanceof ServerPlayer) {
             user.openMenu(new SimpleMenuProvider((i, playerInventory, playerEntity) ->
                     new DisplacementTomeScreenHandler(i, playerInventory, user.getItemInHand(hand)), user.getItemInHand(hand).getHoverName()));
-            ThingsNetwork.CHANNEL.serverHandle(user).send(new DisplacementTomeScreenHandler.UpdateClientPacket(user.getItemInHand(hand)));
+            ThingsNetwork.sendToPlayer((ServerPlayer) user, new DisplacementTomeScreenHandler.UpdateClientPacket(user.getItemInHand(hand)));
         } else {
             user.playSound(SoundEvents.BOOK_PAGE_TURN, 1, 1);
         }
 
-        return InteractionResultHolder.success(user.getItemInHand(hand));
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
-        tooltip.add(Component.translatable("item.things.displacement_tome.tooltip.charges", stack.get(FUEL)));
-        super.appendHoverText(stack, context, tooltip, type);
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag type) {
+        tooltip.accept(Component.translatable("item.things.displacement_tome.tooltip.charges", stack.get(FUEL)));
+        super.appendHoverText(stack, context, display, tooltip, type);
     }
 
     public record Target(BlockPos pos, ResourceKey<Level> world, float headYaw, float headPitch) {
 
-        public static final Endec<Target> ENDEC = StructEndecBuilder.of(
-                Endec.LONG.xmap(BlockPos::of, BlockPos::asLong).fieldOf("Pos", Target::pos),
-                MinecraftEndecs.IDENTIFIER.xmap(identifier -> ResourceKey.create(Registries.DIMENSION, identifier), ResourceKey::location).fieldOf("World", Target::world),
-                Endec.FLOAT.fieldOf("HeadYaw", Target::headYaw),
-                Endec.FLOAT.fieldOf("HeadPitch", Target::headPitch),
-                Target::new
-        );
+        public static final Codec<Target> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.LONG.xmap(BlockPos::of, BlockPos::asLong).fieldOf("Pos").forGetter(Target::pos),
+                Identifier.CODEC.xmap(id -> ResourceKey.create(Registries.DIMENSION, id), ResourceKey::identifier)
+                        .fieldOf("World").forGetter(Target::world),
+                Codec.FLOAT.fieldOf("HeadYaw").forGetter(Target::headYaw),
+                Codec.FLOAT.fieldOf("HeadPitch").forGetter(Target::headPitch)
+        ).apply(instance, Target::new));
 
         public boolean teleportPlayer(ServerPlayer player) {
-            var destination = player.getServer().getLevel(this.world);
+            var destination = player.level().getServer().getLevel(this.world);
             if (destination == null || !destination.isInWorldBounds(this.pos)) return false;
-            WorldOps.teleportToWorld(player, destination, Vec3.atCenterOf(this.pos), this.headYaw, this.headPitch);
-            return true;
+            Vec3 landing = Vec3.atCenterOf(pos);
+            return player.teleportTo(destination, landing.x, landing.y, landing.z,
+                    java.util.Set.of(), headYaw, headPitch, true);
         }
 
         public static Target fromPlayer(ServerPlayer player) {
@@ -166,22 +156,8 @@ public class DisplacementTomeItem extends ItemWithExtendableTooltip {
         }
     }
 
-    public static class PredicateProvider implements ClampedItemPropertyFunction {
-        @Override
-        public float call(ItemStack stack, @Nullable ClientLevel world, @Nullable LivingEntity entity, int seed) {
-            int size = stack.get(TARGETS).size();
-            if (size == 0) {
-                return 0;
-            } else if (size < 4) {
-                return 1;
-            } else {
-                return 2;
-            }
-        }
-
-        @Override
-        public float unclampedCall(ItemStack stack, @Nullable ClientLevel world, @Nullable LivingEntity entity, int seed) {
-            return this.call(stack, world, entity, seed);
-        }
+    public static float pageModel(ItemStack stack) {
+        int size = stack.getOrDefault(TARGETS, ImmutableMap.of()).size();
+        return size == 0 ? 0 : size < 4 ? 1 : 2;
     }
 }

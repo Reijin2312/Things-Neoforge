@@ -39,7 +39,7 @@ public class ThingsPlugin implements REIClientPlugin {
         final var swiftnessPotion = PotionContents.createItemStack(Items.POTION, Potions.STRONG_SWIFTNESS);
 
         registry.add(new DefaultBrewingDisplay(EntryIngredients.of(awkwardPotion),
-                EntryIngredients.of(Items.ENDER_PEARL), EntryStacks.of(ThingsItems.RECALL_POTION)));
+                EntryIngredients.of(Items.ENDER_PEARL), EntryIngredients.of(ThingsItems.RECALL_POTION)));
 
         final var averageSocks = SocksItem.create(0, false);
 
@@ -55,7 +55,17 @@ public class ThingsPlugin implements REIClientPlugin {
         if (!Things.CONFIG.enableAgglomeration()) registry.removeEntry(EntryStacks.of(ThingsItems.EMPTY_AGGLOMERATION));
     }
 
-    private static class SockDisplay extends DefaultCraftingDisplay<ShapelessRecipe> {
+    private static class SockDisplay extends DefaultCraftingDisplay {
+        @Override
+        public me.shedaniel.rei.api.common.display.DisplaySerializer<? extends me.shedaniel.rei.api.common.display.Display> getSerializer() {
+            return me.shedaniel.rei.plugin.common.displays.crafting.DefaultShapelessDisplay.SERIALIZER;
+        }
+
+        @Override
+        public boolean isShapeless() {
+            return true;
+        }
+
 
         public SockDisplay(ItemStack socc, ItemStack addition, ItemStack result, boolean compound) {
             super(List.of(EntryIngredients.of(socc),
@@ -65,12 +75,10 @@ public class ThingsPlugin implements REIClientPlugin {
                     Optional.empty());
         }
 
-        @Override
         public int getWidth() {
             return 2;
         }
 
-        @Override
         public int getHeight() {
             return 2;
         }

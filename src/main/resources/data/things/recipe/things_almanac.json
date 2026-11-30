@@ -1,12 +1,8 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "minecraft:book"
-    },
-    {
-      "item": "minecraft:apple"
-    }
+    "minecraft:book",
+    "minecraft:apple"
   ],
   "result": {
     "id": "things:things_almanac",

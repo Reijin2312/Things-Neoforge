@@ -6,15 +6,9 @@
     "lcl"
   ],
   "key": {
-    "n": {
-      "item": "minecraft:netherite_ingot"
-    },
-    "l": {
-      "item": "minecraft:leather"
-    },
-    "c": {
-      "item": "things:gleaming_compound"
-    }
+    "n": "minecraft:netherite_ingot",
+    "l": "minecraft:leather",
+    "c": "things:gleaming_compound"
   },
   "result": {
     "id": "things:mining_gloves"

@@ -5,12 +5,8 @@
     "s"
   ],
   "key": {
-    "g": {
-      "item": "minecraft:glowstone"
-    },
-    "s": {
-      "item": "minecraft:stone_brick_slab"
-    }
+    "g": "minecraft:glowstone",
+    "s": "minecraft:stone_brick_slab"
   },
   "result": {
     "id": "things:stone_glowstone_fixture",

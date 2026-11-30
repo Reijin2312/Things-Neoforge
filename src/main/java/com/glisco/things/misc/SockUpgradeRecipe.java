@@ -13,7 +13,6 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 
 public class SockUpgradeRecipe extends CustomRecipe {
@@ -62,24 +61,13 @@ public class SockUpgradeRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width > 1 && height > 1;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
-        return Serializer.INSTANCE;
+    public RecipeSerializer<SockUpgradeRecipe> getSerializer() {
+        return SERIALIZER;
     }
 
     public static class Type implements RecipeType<SockUpgradeRecipe> {
         public static final Type INSTANCE = new Type();
     }
 
-    public static class Serializer extends SimpleCraftingRecipeSerializer<SockUpgradeRecipe> {
-        public static final Serializer INSTANCE = new Serializer();
-
-        private Serializer() {
-            super(SockUpgradeRecipe::new);
-        }
-    }
+    public static final RecipeSerializer<SockUpgradeRecipe> SERIALIZER = new CustomRecipe.Serializer<>(SockUpgradeRecipe::new);
 }

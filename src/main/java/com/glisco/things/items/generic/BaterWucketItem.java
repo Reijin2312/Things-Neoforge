@@ -1,15 +1,14 @@
 package com.glisco.things.items.generic;
 
+import net.minecraft.world.item.Item;
 import com.glisco.things.Things;
 import com.glisco.things.items.ThingsItems;
-import io.wispforest.owo.itemgroup.OwoItemSettings;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
@@ -21,8 +20,8 @@ import net.minecraft.world.level.material.Fluids;
 
 public class BaterWucketItem extends BucketItem {
 
-    public BaterWucketItem() {
-        super(Fluids.WATER, new OwoItemSettings().maxCount(1));
+    public BaterWucketItem(Item.Properties properties) {
+        super(Fluids.WATER, properties.stacksTo(1));
     }
 
     @Override
@@ -32,7 +31,7 @@ public class BaterWucketItem extends BucketItem {
 
     public static void registerCauldronBehavior() {
         CauldronInteraction.EMPTY.map().put(ThingsItems.BATER_WUCKET, (state, world, pos, player, hand, stack) -> {
-            if (world.isClientSide) return ItemInteractionResult.SUCCESS;
+            if (world.isClientSide()) return InteractionResult.SUCCESS;
 
             world.setBlockAndUpdate(pos, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
             player.awardStat(Stats.FILL_CAULDRON);
@@ -40,18 +39,15 @@ public class BaterWucketItem extends BucketItem {
             world.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1f, 1f);
             world.gameEvent(null, GameEvent.FLUID_PLACE, pos);
 
-            return ItemInteractionResult.CONSUME;
+            return InteractionResult.CONSUME;
         });
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
         var stack = user.getItemInHand(hand).copy();
         var result = super.use(world, user, hand);
-        return new InteractionResultHolder<>(
-                result.getResult(),
-                stack
-        );
+        return result instanceof InteractionResult.Success success ? success.heldItemTransformedTo(stack) : result;
     }
 
 }

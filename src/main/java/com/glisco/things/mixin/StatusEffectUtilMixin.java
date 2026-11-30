@@ -1,6 +1,6 @@
 package com.glisco.things.mixin;
 
-import io.wispforest.accessories.api.AccessoriesCapability;
+import com.glisco.things.compat.curios.ThingsEquipment;
 import com.glisco.things.Things;
 import com.glisco.things.items.ThingsItems;
 import com.glisco.things.misc.ExtendedStatusEffectInstance;
@@ -29,20 +29,19 @@ public abstract class StatusEffectUtilMixin {
     private static int getMomentumAmplifier(int i, @Local(argsOnly = true) LivingEntity entity) {
         if (entity.hasEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(Things.MOMENTUM))) {
             i += entity.getEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(Things.MOMENTUM)).getAmplifier();
-            if (entity.hasEffect(MobEffects.DIG_SPEED) && i == 0) i++;
+            if (entity.hasEffect(MobEffects.HASTE) && i == 0) i++;
         }
 
         return i;
     }
 
     @ModifyVariable(method = "formatDuration", at = @At(value = "HEAD"), argsOnly = true, ordinal = 0)
-    private static float extendTime(float multiplier, MobEffectInstance instance, float unused) {
+    private static float extendTime(float multiplier, MobEffectInstance instance) {
         var entity = ((ExtendedStatusEffectInstance) instance).things$getAttachedEntity();
 
         if (entity != null) {
-            var capability = AccessoriesCapability.get(entity);
 
-            if(capability != null && capability.isEquipped(ThingsItems.BROKEN_WATCH)) return multiplier * 1.5F;
+            if(ThingsEquipment.equipped(entity, ThingsItems.BROKEN_WATCH)) return multiplier * 1.5F;
         }
 
         return multiplier;

@@ -6,21 +6,11 @@
     "in "
   ],
   "key": {
-    "g": {
-      "item": "minecraft:gold_ingot"
-    },
-    "F": {
-      "item": "minecraft:lava_bucket"
-    },
-    "n": {
-      "item": "minecraft:netherite_ingot"
-    },
-    "/": {
-      "item": "minecraft:blaze_rod"
-    },
-    "i": {
-      "item": "minecraft:iron_ingot"
-    }
+    "g": "minecraft:gold_ingot",
+    "F": "minecraft:lava_bucket",
+    "n": "minecraft:netherite_ingot",
+    "/": "minecraft:blaze_rod",
+    "i": "minecraft:iron_ingot"
   },
   "result": {
     "id": "things:infernal_scepter",

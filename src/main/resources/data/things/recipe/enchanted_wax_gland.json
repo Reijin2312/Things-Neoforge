@@ -6,18 +6,10 @@
     "phc"
   ],
   "key": {
-    "h": {
-      "item": "minecraft:honeycomb"
-    },
-    "s": {
-      "item": "minecraft:heart_of_the_sea"
-    },
-    "p": {
-      "item": "minecraft:pufferfish"
-    },
-    "c": {
-      "item": "things:gleaming_compound"
-    }
+    "h": "minecraft:honeycomb",
+    "s": "minecraft:heart_of_the_sea",
+    "p": "minecraft:pufferfish",
+    "c": "things:gleaming_compound"
   },
   "result": {
     "id": "things:enchanted_wax_gland"

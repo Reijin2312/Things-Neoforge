@@ -6,15 +6,9 @@
     " gp"
   ],
   "key": {
-    "g": {
-      "item": "minecraft:gold_ingot"
-    },
-    "l": {
-      "item": "minecraft:glass"
-    },
-    "p": {
-      "item": "things:gleaming_powder"
-    }
+    "g": "minecraft:gold_ingot",
+    "l": "minecraft:glass",
+    "p": "things:gleaming_powder"
   },
   "result": {
     "id": "things:monocle"

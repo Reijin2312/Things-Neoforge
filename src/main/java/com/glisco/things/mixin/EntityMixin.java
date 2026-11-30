@@ -49,12 +49,12 @@ public abstract class EntityMixin {
 
     @SuppressWarnings("ConstantConditions")
     @Inject(method = "move", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;lengthSqr()D", ordinal = 1), locals = LocalCapture.CAPTURE_FAILHARD)
-    private void pistonCrushing(MoverType movementType, Vec3 movement, CallbackInfo ci, Vec3 vec3d) {
+    private void pistonCrushing(MoverType movementType, Vec3 movement, CallbackInfo ci, net.minecraft.util.profiling.ProfilerFiller profiler, Vec3 vec3d) {
         if (!((Object) this instanceof ItemEntity itemEntity)) return;
 
         if (movementType != MoverType.PISTON) return;
         if (vec3d.lengthSqr() != 0) return;
-        if (this.isRemoved()) return;
+        if (this.isRemoved() || level.isClientSide()) return;
 
         final var thisItem = itemEntity.getItem().getItem();
         if (!Things.brokenWatchRecipe().contains(thisItem)) return;

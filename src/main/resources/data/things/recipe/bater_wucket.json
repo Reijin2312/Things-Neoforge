@@ -5,9 +5,7 @@
     " b "
   ],
   "key": {
-    "b": {
-      "item": "minecraft:water_bucket"
-    }
+    "b": "minecraft:water_bucket"
   },
   "result": {
     "id": "things:bater_wucket"

@@ -1,7 +1,7 @@
 package com.glisco.things.mixin;
 
 import com.glisco.things.Things;
-import com.glisco.things.mixin.access.ContainerLockAccessor;
+import net.minecraft.world.LockCode;
 import com.glisco.things.mixin.access.LockableContainerBlockEntityAccessor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,7 +24,7 @@ public class ExplosionBehaviorMixin {
         if (!Things.CONFIG.makeLockedContainersUnbreakable()) return;
 
         if (!(world.getBlockEntity(pos) instanceof LockableContainerBlockEntityAccessor lockable) ||
-                ((ContainerLockAccessor) (Object) lockable.things$getLock()).things$getKey().isEmpty()) return;
+                lockable.things$getLock().equals(LockCode.NO_LOCK)) return;
 
         cir.setReturnValue(Optional.of(3600000f));
     }

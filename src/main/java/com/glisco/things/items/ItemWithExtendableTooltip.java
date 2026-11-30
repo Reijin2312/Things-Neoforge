@@ -21,7 +21,9 @@ public abstract class ItemWithExtendableTooltip extends Item implements Extendab
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
-        this.tryAppend(tooltip);
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag type) {
+        var details = new java.util.ArrayList<Component>();
+        tryAppend(details);
+        details.forEach(tooltip);
     }
 }

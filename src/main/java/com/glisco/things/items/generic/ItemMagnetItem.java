@@ -2,8 +2,6 @@ package com.glisco.things.items.generic;
 
 import com.glisco.things.Things;
 import com.mojang.serialization.Codec;
-import io.wispforest.owo.itemgroup.OwoItemSettings;
-import io.wispforest.owo.particles.ClientParticles;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.core.component.DataComponentType;
@@ -13,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -40,14 +38,14 @@ public class ItemMagnetItem extends Item {
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
                     .build();
 
-    public ItemMagnetItem() {
-        super(new OwoItemSettings().maxCount(1).component(CHARGE, MAX_CHARGE));
+    public ItemMagnetItem(Item.Properties properties) {
+        super(properties.stacksTo(1).component(CHARGE, MAX_CHARGE));
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
         var stack = user.getItemInHand(hand);
-        if (stack.get(CHARGE) < USE_COST) return InteractionResultHolder.pass(stack);
+        if (stack.get(CHARGE) < USE_COST) return InteractionResult.PASS;
 
         var teleportedItems = new HashSet<>();
         boolean blue = true;
@@ -55,9 +53,9 @@ public class ItemMagnetItem extends Item {
         for (double i = 2; i < 10; i += 0.15) {
             var result = user.pick(i, 0, false);
 
-            if (world.isClientSide) {
+            if (world.isClientSide()) {
                 blue = !blue;
-                var particle = new DustParticleOptions(new Vector3f(blue ? 0.5f : 1, 0, blue ? 1 : 0.5f), 1);
+                var particle = new DustParticleOptions(blue ? 0x8000FF : 0xFF0080, 1);
                 world.addParticle(particle, result.getLocation().x, result.getLocation().y, result.getLocation().z, 0, 0, 0);
 
                 if (i > 9.5) {
@@ -67,7 +65,7 @@ public class ItemMagnetItem extends Item {
 
             if (!result.getType().equals(HitResult.Type.MISS)) {
 
-                if (world.isClientSide) {
+                if (world.isClientSide()) {
                     HitResult terminatorPosition = user.pick(i - 0.75, 0, false);
                     displayTerminator(world, terminatorPosition.getLocation(), 0.25);
                 }
@@ -82,11 +80,10 @@ public class ItemMagnetItem extends Item {
             for (var item : world.getEntitiesOfClass(ItemEntity.class, new AABB(box1, box2))) {
                 if (!teleportedItems.add(item)) continue;
 
-                if (world.isClientSide) {
-                    ClientParticles.setParticleCount(2);
-                    ClientParticles.spawn(ParticleTypes.POOF, world, item.position().add(0, .35, 0), .1f);
+                if (world.isClientSide()) {
+                    spawnParticles(ParticleTypes.POOF, world, item.position().add(0, .35, 0), .1, 2);
                 } else {
-                    item.absMoveTo(user.getX(), user.getY(), user.getZ());
+                    item.setPos(user.getX(), user.getY(), user.getZ());
                     item.setNoGravity(true);
                     item.setDeltaMovement(Vec3.ZERO);
                     item.setPickUpDelay(0);
@@ -97,16 +94,16 @@ public class ItemMagnetItem extends Item {
         user.playSound(SoundEvents.ENDERMAN_TELEPORT, 0.125f, 2);
         stack.set(CHARGE, stack.get(CHARGE) - USE_COST);
 
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
-        tooltip.add(Component.translatable(this.getDescriptionId() + ".tooltip", stack.get(CHARGE)));
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag type) {
+        tooltip.accept(Component.translatable(this.getDescriptionId() + ".tooltip", stack.get(CHARGE)));
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel world, Entity entity, net.minecraft.world.entity.EquipmentSlot slot) {
         if (stack.get(CHARGE) >= MAX_CHARGE) return;
         stack.update(CHARGE, MAX_CHARGE, energy -> Math.min(energy + 1 + energy / 80, MAX_CHARGE));
     }
@@ -133,8 +130,17 @@ public class ItemMagnetItem extends Item {
 
     @OnlyIn(Dist.CLIENT)
     private static void displayTerminator(Level world, Vec3 at, double spread) {
-        ClientParticles.setParticleCount(5);
-        ClientParticles.spawn(ParticleTypes.WITCH, world, at, spread);
+        spawnParticles(ParticleTypes.WITCH, world, at, spread, 5);
+    }
+
+    private static void spawnParticles(net.minecraft.core.particles.ParticleOptions particle, Level level, Vec3 at, double spread, int count) {
+        if (!(level instanceof net.minecraft.client.multiplayer.ClientLevel client)) return;
+        var random = level.getRandom();
+        for (int i = 0; i < count; i++) {
+            client.addParticle(particle, at.x + (random.nextDouble() * 2 - 1) * spread,
+                    at.y + (random.nextDouble() * 2 - 1) * spread, at.z + (random.nextDouble() * 2 - 1) * spread,
+                    0, 0, 0);
+        }
     }
 
     @Override

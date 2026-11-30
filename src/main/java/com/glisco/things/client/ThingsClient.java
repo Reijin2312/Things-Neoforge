@@ -1,7 +1,14 @@
 package com.glisco.things.client;
 
-import io.wispforest.accessories.api.AccessoriesCapability;
 import com.glisco.things.Things;
+import com.glisco.things.compat.curios.ThingsEquipment;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
+import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import top.theillusivec4.curios.api.client.ICurioRenderer;
 import com.glisco.things.ThingsNetwork;
 import com.glisco.things.blocks.ThingsBlocks;
 import com.glisco.things.items.ThingsItems;
@@ -13,20 +20,13 @@ import com.glisco.things.mixin.client.access.CreativeSlotAccessor;
 import com.glisco.things.mixin.client.access.HandledScreenAccessor;
 import com.glisco.things.text.AgglomerationTooltipComponent;
 import com.glisco.things.text.AgglomerationTooltipData;
-import io.wispforest.accessories.api.client.AccessoriesRendererRegistry;
-import io.wispforest.accessories.api.client.AccessoryRenderer;
-import io.wispforest.accessories.api.components.AccessoriesDataComponents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import io.wispforest.owo.config.ui.ConfigScreen;
-import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
@@ -42,10 +42,10 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
-@EventBusSubscriber(modid = Things.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Things.MOD_ID, value = Dist.CLIENT)
 public final class ThingsClient {
 
-    public static final String THINGS_CATEGORY = "category." + Things.MOD_ID + "." + Things.MOD_ID;
+    public static final KeyMapping.Category THINGS_CATEGORY = KeyMapping.Category.register(Things.id("things"));
 
     public static final KeyMapping PLACE_ITEM =
             new KeyMapping(keybindId("place_item"), GLFW.GLFW_KEY_J, THINGS_CATEGORY);
@@ -80,34 +80,39 @@ public final class ThingsClient {
 
     private static void initialize() {
 
-        ItemProperties.register(ThingsItems.DISPLACEMENT_TOME, ResourceLocation.withDefaultNamespace("pages"), new DisplacementTomeItem.PredicateProvider());
-        ItemProperties.register(ThingsItems.SOCKS, ResourceLocation.withDefaultNamespace("jumpy"), (stack, world, entity, seed) -> stack.has(SocksItem.JUMPY_AND_ENABLED) ? 1 : 0);
 
-        AccessoriesRendererRegistry.registerRenderer(Items.APPLE, AppleTrinket.Renderer::new);
+        ICurioRenderer.register(Items.APPLE, AppleTrinket.Renderer::new);
 
-        registerRenderedTrinket(ThingsItems.ENCHANTED_WAX_GLAND);
-        registerRenderedTrinket(ThingsItems.ENDER_POUCH);
-        registerRenderedTrinket(ThingsItems.HADES_CRYSTAL);
-        registerRenderedTrinket(ThingsItems.LUCK_OF_THE_IRISH);
-        registerRenderedTrinket(ThingsItems.MONOCLE);
-        registerRenderedTrinket(ThingsItems.MOSS_NECKLACE);
-        registerRenderedTrinket(ThingsItems.AGGLOMERATION);
+        ICurioRenderer.register(ThingsItems.ENCHANTED_WAX_GLAND, com.glisco.things.items.trinkets.EnchantedWaxGlandItem.Renderer::new);
+        ICurioRenderer.register(ThingsItems.ENDER_POUCH, com.glisco.things.items.trinkets.EnderPouchItem.Renderer::new);
+        ICurioRenderer.register(ThingsItems.HADES_CRYSTAL, com.glisco.things.items.trinkets.HadesCrystalItem.Renderer::new);
+        ICurioRenderer.register(ThingsItems.LUCK_OF_THE_IRISH, com.glisco.things.items.trinkets.LuckOfTheIrishItem.Renderer::new);
+        ICurioRenderer.register(ThingsItems.MONOCLE, com.glisco.things.items.trinkets.MonocleItem.Renderer::new);
+        ICurioRenderer.register(ThingsItems.MOSS_NECKLACE, com.glisco.things.items.trinkets.MossNecklaceItem.Renderer::new);
+        ICurioRenderer.register(ThingsItems.AGGLOMERATION, AgglomerationItem.Renderer::new);
 
-        AccessoriesRendererRegistry.registerNoRenderer(ThingsItems.SOCKS);
-        AccessoriesRendererRegistry.registerNoRenderer(ThingsItems.SHOCK_ABSORBER);
-        AccessoriesRendererRegistry.registerNoRenderer(ThingsItems.RABBIT_FOOT_CHARM);
 
-        AccessoriesRendererRegistry.registerNoRenderer(ThingsItems.ARM_EXTENDER);
-        AccessoriesRendererRegistry.registerNoRenderer(ThingsItems.RIOT_GAUNTLET);
-        AccessoriesRendererRegistry.registerNoRenderer(ThingsItems.MINING_GLOVES);
 
-        AccessoriesRendererRegistry.registerNoRenderer(ThingsItems.BROKEN_WATCH);
-        AccessoriesRendererRegistry.registerNoRenderer(ThingsItems.PLACEBO);
 
-        ModList.get().getModContainerById(Things.MOD_ID).orElseThrow()
-                .registerExtensionPoint(IConfigScreenFactory.class, (container, parent) -> ConfigScreen.create(Things.CONFIG, parent));
         NeoForge.EVENT_BUS.addListener(ThingsClient::onTick);
         NeoForge.EVENT_BUS.addListener(ThingsClient::onScroll);
+    }
+
+    @SubscribeEvent
+    public static void registerModelProperties(RegisterRangeSelectItemModelPropertyEvent event) {
+        event.register(Things.id("displacement_tome_pages"), DisplacementTomePages.CODEC);
+    }
+
+    private record DisplacementTomePages() implements RangeSelectItemModelProperty {
+        private static final MapCodec<DisplacementTomePages> CODEC = MapCodec.unit(new DisplacementTomePages());
+
+        @Override
+        public float get(ItemStack stack, ClientLevel level, ItemOwner owner, int seed) {
+            return DisplacementTomeItem.pageModel(stack);
+        }
+
+        @Override
+        public MapCodec<DisplacementTomePages> type() { return CODEC; }
     }
 
     @SubscribeEvent
@@ -120,21 +125,17 @@ public final class ThingsClient {
         if (client.player == null) return;
         while (PLACE_ITEM.consumeClick()) {
             if (!(client.hitResult instanceof BlockHitResult blockResult)) break;
-            ThingsNetwork.CHANNEL.clientHandle().send(new ThingsNetwork.PlaceItemPacket(blockResult));
+            ThingsNetwork.sendToServer(new ThingsNetwork.PlaceItemPacket(blockResult));
         }
 
         while (OPEN_ENDER_CHEST.consumeClick()) {
-            var capability = AccessoriesCapability.get(client.player);
-
-            if (capability == null || !capability.isEquipped(ThingsItems.ENDER_POUCH)) break;
-            ThingsNetwork.CHANNEL.clientHandle().send(new ThingsNetwork.OpenEnderChestPacket());
+            if (!ThingsEquipment.equipped(client.player, ThingsItems.ENDER_POUCH)) break;
+            ThingsNetwork.sendToServer(new ThingsNetwork.OpenEnderChestPacket());
         }
 
         while (TOGGLE_SOCKS_JUMP_BOOST.consumeClick()) {
-            var capability = AccessoriesCapability.get(client.player);
-
-            if (capability == null || !capability.isEquipped(ThingsItems.SOCKS)) break;
-            ThingsNetwork.CHANNEL.clientHandle().send(new ThingsNetwork.ToggleSocksJumpBoostPacket());
+            if (!ThingsEquipment.equipped(client.player, ThingsItems.SOCKS)) break;
+            ThingsNetwork.sendToServer(new ThingsNetwork.ToggleSocksJumpBoostPacket());
         }
     }
 
@@ -150,7 +151,7 @@ public final class ThingsClient {
 
         var slotStack = slot.getItem();
         if (!(slotStack.getItem() instanceof AgglomerationItem)
-                || !slotStack.has(AccessoriesDataComponents.NESTED_ACCESSORIES)) {
+                || !slotStack.has(AgglomerationItem.CONTENTS)) {
             return;
         }
 
@@ -160,7 +161,7 @@ public final class ThingsClient {
         if (slot instanceof CreativeSlotAccessor creativeSlot) {
             slotId = creativeSlot.things$getSlot().index;
         }
-        ThingsNetwork.CHANNEL.clientHandle().send(new AgglomerationItem.ScrollStackFromSlotTrinket(
+        ThingsNetwork.sendToServer(new AgglomerationItem.ScrollStackFromSlotTrinket(
                 fromPlayerInv, fromPlayerInv ? slot.getContainerSlot() : slotId));
         event.setCanceled(true);
     }
@@ -169,7 +170,10 @@ public final class ThingsClient {
         return "key." + Things.MOD_ID + "." + name;
     }
 
-    private static void registerRenderedTrinket(Item trinket) {
-        AccessoriesRendererRegistry.registerRenderer(trinket, () -> (AccessoryRenderer) trinket);
+    public static void updateTome(net.minecraft.world.item.ItemStack stack) {
+        if (net.minecraft.client.Minecraft.getInstance().screen instanceof DisplacementTomeScreen screen) {
+            screen.getMenu().setBook(stack);
+            screen.refresh();
+        }
     }
 }

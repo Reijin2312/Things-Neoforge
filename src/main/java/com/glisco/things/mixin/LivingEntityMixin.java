@@ -1,10 +1,9 @@
 package com.glisco.things.mixin;
 
-import io.wispforest.accessories.api.AccessoriesCapability;
+import com.glisco.things.compat.curios.ThingsEquipment;
 import com.glisco.things.Things;
 import com.glisco.things.items.ThingsItems;
 import com.glisco.things.misc.ExtendedStatusEffectInstance;
-import io.wispforest.accessories.pond.AccessoriesAPIAccess;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.damagesource.DamageSource;
@@ -26,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin extends Entity implements AccessoriesAPIAccess {
+public abstract class LivingEntityMixin extends Entity {
 
     @Shadow public abstract double getAttributeValue(Holder<Attribute> attribute);
 
@@ -34,40 +33,19 @@ public abstract class LivingEntityMixin extends Entity implements AccessoriesAPI
         super(type, world);
     }
 
-    @Inject(method = "blockUsingShield", at = @At("HEAD"))
-    public void onShieldHit(LivingEntity attacker, CallbackInfo ci) {
-        LivingEntity user = (LivingEntity) (Object) this;
-
-        if (!user.getUseItem().is(Things.ENCHANTABLE_WITH_RETRIBUTION)) return;
-        if (user.getUseItem().getEnchantments().getLevel(level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(Things.RETRIBUTION).get()) < 1) return;
-        user.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 0));
-    }
-
-    @Inject(method = "isDamageSourceBlocked", at = @At("RETURN"))
-    public void onShieldBlock(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
-        if (!cir.getReturnValue()) return;
-
-        LivingEntity user = (LivingEntity) (Object) this;
-
-        if (!user.getUseItem().is(Things.ENCHANTABLE_WITH_RETRIBUTION)) return;
-        if (user.getUseItem().getEnchantments().getLevel(level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(Things.RETRIBUTION).get()) < 1) return;
-        user.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 0));
-    }
-
-    @ModifyVariable(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hasEffect(Lnet/minecraft/core/Holder;)Z", ordinal = 1), ordinal = 1)
+    @ModifyArg(method = "travelInWater", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V"), index = 0)
     public float waxGlandWater(float j) {
-        var capability = AccessoriesCapability.get((LivingEntity) (Object) this);
 
-        if (capability == null || !capability.isEquipped(ThingsItems.ENCHANTED_WAX_GLAND)) return j;
+        if (!ThingsEquipment.equipped((LivingEntity) (Object) this, ThingsItems.ENCHANTED_WAX_GLAND)) return j;
 
         return j * Things.CONFIG.waxGlandMultiplier();
     }
 
-    @ModifyArg(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V"))
+    @ModifyArg(method = "travelInLava", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V"), index = 0)
     public float waxGlandLava(float speed) {
-        var capability = AccessoriesCapability.get((LivingEntity) (Object) this);
 
-        if (capability != null && capability.isEquipped(ThingsItems.ENCHANTED_WAX_GLAND) && capability.isEquipped(ThingsItems.HADES_CRYSTAL)) {
+        if (ThingsEquipment.equipped((LivingEntity) (Object) this, ThingsItems.ENCHANTED_WAX_GLAND) && ThingsEquipment.equipped((LivingEntity) (Object) this, ThingsItems.HADES_CRYSTAL)) {
             float depthStrider = (float) (this.getAttributeValue(Attributes.WATER_MOVEMENT_EFFICIENCY) * 3);
             return 0.0175f * Things.CONFIG.waxGlandMultiplier() + 0.1f * depthStrider;
         }
@@ -76,29 +54,14 @@ public abstract class LivingEntityMixin extends Entity implements AccessoriesAPI
     }
 
     @SuppressWarnings("InvalidInjectorMethodSignature")
-    @ModifyVariable(method = "causeFallDamage", at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/world/entity/LivingEntity;calculateFallDamage(FF)I"))
+    @ModifyVariable(method = "causeFallDamage", at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/world/entity/LivingEntity;calculateFallDamage(DF)I"))
     private int decreaseFallDamage(int originalFallDamage) {
-        var capability = AccessoriesCapability.get((LivingEntity) (Object) this);
 
-        if (capability != null && capability.isEquipped(ThingsItems.SHOCK_ABSORBER)) {
+        if (ThingsEquipment.equipped((LivingEntity) (Object) this, ThingsItems.SHOCK_ABSORBER)) {
             return originalFallDamage - (int) Math.min(16, originalFallDamage * 0.20f);
         }
 
         return originalFallDamage;
-    }
-
-    @ModifyArg(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
-    private float decreaseKineticDamage(DamageSource source, float damage) {
-        if (source.type() != this.level().damageSources().flyIntoWall().type())
-            return damage;
-
-        var capability = AccessoriesCapability.get((LivingEntity) (Object) this);
-
-        if (capability != null && capability.isEquipped(ThingsItems.SHOCK_ABSORBER)) {
-            return damage / 4;
-        }
-
-        return damage;
     }
 
     @ModifyArg(method = "readAdditionalSaveData", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"), index = 1)

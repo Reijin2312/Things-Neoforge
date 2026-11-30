@@ -1,79 +1,58 @@
 package com.glisco.things.items.trinkets;
 
-import io.wispforest.accessories.api.AccessoriesCapability;
 import com.glisco.things.Things;
 import com.glisco.things.client.SimplePlayerTrinketRenderer;
+import com.glisco.things.compat.curios.ThingsCurio;
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.wispforest.accessories.api.Accessory;
-import io.wispforest.accessories.api.client.AccessoryRenderer;
-import io.wispforest.accessories.api.client.Side;
-import io.wispforest.accessories.api.slot.SlotReference;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.EntityModel;
+import com.mojang.math.Axis;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import top.theillusivec4.curios.api.SlotContext;
 
-public class AppleTrinket implements Accessory {
+public class AppleTrinket implements ThingsCurio {
+    @Override
+    public boolean canEquip(ItemStack stack, SlotContext slot, LivingEntity wearer) {
+        return Things.CONFIG.appleTrinket();
+    }
 
     @Override
-    public void tick(ItemStack stack, SlotReference reference) {
-        if (!(reference.entity() instanceof ServerPlayer player)) return;
-
+    public void tick(ItemStack stack, SlotContext slot, LivingEntity wearer) {
+        if (!Things.CONFIG.appleTrinket() || !(wearer instanceof ServerPlayer player)) return;
         if (player.getFoodData().getFoodLevel() > 16) return;
+        var food = stack.get(DataComponents.FOOD);
+        if (food == null) return;
 
-        var capability = AccessoriesCapability.get(player);
-
-        if (capability == null || !capability.isEquipped(Items.APPLE)) return;
-
-        player.getFoodData().eat(Items.APPLE.components().get(DataComponents.FOOD));
+        player.getFoodData().eat(food);
         stack.shrink(1);
-
         player.playSound(SoundEvents.PLAYER_BURP, 1, 1);
     }
 
-    @OnlyIn(Dist.CLIENT)
     public static class Renderer implements SimplePlayerTrinketRenderer {
-
         @Override
-        public <M extends LivingEntity> void render(ItemStack stack, SlotReference reference, PoseStack matrices, EntityModel<M> model, MultiBufferSource multiBufferSource, int light, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public <S extends net.minecraft.client.renderer.entity.state.LivingEntityRenderState,
+                M extends net.minecraft.client.model.EntityModel<? super S>> void render(
+                ItemStack stack, SlotContext slot, PoseStack matrices, net.minecraft.client.renderer.SubmitNodeCollector collector, int light,
+                S state, net.minecraft.client.renderer.entity.RenderLayerParent<S, M> parent,
+                net.minecraft.client.renderer.entity.EntityRendererProvider.Context context, float yaw, float pitch) {
             if (!Things.CONFIG.renderAppleTrinket()) return;
-
-            var stackCount = stack.getCount();
-
-            matrices.pushPose();
-
-            for (int i = 0; i < stackCount; i++) {
+            for (int count = 0; count < stack.getCount(); count++) {
                 matrices.pushPose();
-
-                align(stack, reference, model, matrices);
-
-                //matrices.translate(0, 0, i * 0.025);
-                matrices.translate(0, 0, i * (1f/16f));
-
-                Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, matrices, multiBufferSource, reference.entity().level(), 0);
-
+                matrices.translate(0, 0, count / 16f);
+                SimplePlayerTrinketRenderer.super.render(stack, slot, matrices, collector, light, state, parent, context, yaw, pitch);
                 matrices.popPose();
             }
-
-            matrices.popPose();
-
         }
 
         @Override
-        public <M extends LivingEntity> void align(ItemStack stack, SlotReference reference, HumanoidModel<M> model, PoseStack matrices) {
-            AccessoryRenderer.transformToModelPart(matrices, model.head,0,0,1);
-            matrices.translate(0, 0, .03);
+        public void align(ItemStack stack, SlotContext slot, HumanoidModel<?> model, PoseStack matrices) {
+            model.head.translateAndRotate(matrices);
+            matrices.translate(0, -.25, -.22);
+            matrices.scale(.5f, .5f, .5f);
+            matrices.mulPose(Axis.XP.rotationDegrees(180));
         }
     }
-
 }

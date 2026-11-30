@@ -6,18 +6,10 @@
     "ylp"
   ],
   "key": {
-    "e": {
-      "item": "minecraft:ender_chest"
-    },
-    "l": {
-      "item": "minecraft:leather"
-    },
-    "p": {
-      "item": "things:gleaming_powder"
-    },
-    "y": {
-      "item": "minecraft:ender_eye"
-    }
+    "e": "minecraft:ender_chest",
+    "l": "minecraft:leather",
+    "p": "things:gleaming_powder",
+    "y": "minecraft:ender_eye"
   },
   "result": {
     "id": "things:ender_pouch"

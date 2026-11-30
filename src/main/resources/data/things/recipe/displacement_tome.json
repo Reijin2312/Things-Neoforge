@@ -6,21 +6,11 @@
     "cdc"
   ],
   "key": {
-    "e": {
-      "item": "minecraft:ender_pearl"
-    },
-    "b": {
-      "item": "minecraft:book"
-    },
-    "l": {
-      "item": "minecraft:lapis_lazuli"
-    },
-    "c": {
-      "item": "things:gleaming_compound"
-    },
-    "d": {
-      "item": "minecraft:diamond"
-    }
+    "e": "minecraft:ender_pearl",
+    "b": "minecraft:book",
+    "l": "minecraft:lapis_lazuli",
+    "c": "things:gleaming_compound",
+    "d": "minecraft:diamond"
   },
   "result": {
     "id": "things:displacement_tome"

@@ -1,11 +1,15 @@
 package com.glisco.things.items.generic;
 
+import net.minecraft.world.item.Item;
 import com.glisco.things.Things;
 import com.glisco.things.items.ItemWithExtendableTooltip;
-import com.glisco.things.mixin.access.ContainerLockAccessor;
+import com.glisco.things.items.ThingsItems;
+import net.minecraft.advancements.criterion.DataComponentMatchers;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.core.component.DataComponentExactPredicate;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.glisco.things.mixin.access.LockableContainerBlockEntityAccessor;
 import com.mojang.serialization.Codec;
-import io.wispforest.owo.itemgroup.OwoItemSettings;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -38,8 +42,8 @@ public class ContainerKeyItem extends ItemWithExtendableTooltip {
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
                     .build();
 
-    public ContainerKeyItem() {
-        super(new OwoItemSettings().maxCount(1));
+    public ContainerKeyItem(Item.Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     @Override
@@ -60,7 +64,7 @@ public class ContainerKeyItem extends ItemWithExtendableTooltip {
         if (existingLock.isEmpty()) {
             setLock((BaseContainerBlockEntity) world.getBlockEntity(pos), String.valueOf(stack.get(LOCK)));
 
-            if (world.isClientSide) {
+            if (world.isClientSide()) {
                 sendLockedState(context, true);
             }
 
@@ -68,14 +72,14 @@ public class ContainerKeyItem extends ItemWithExtendableTooltip {
         } else if (existingLock.equals(String.valueOf(stack.get(LOCK)))) {
             setLock((BaseContainerBlockEntity) world.getBlockEntity(pos), "");
 
-            if (world.isClientSide) {
+            if (world.isClientSide()) {
                 sendLockedState(context, false);
             }
 
             return InteractionResult.SUCCESS;
         } else {
 
-            if (world.isClientSide) {
+            if (world.isClientSide()) {
                 context.getPlayer().playSound(SoundEvents.CHEST_LOCKED, 1, 1);
 
                 MutableComponent containerName =
@@ -88,17 +92,17 @@ public class ContainerKeyItem extends ItemWithExtendableTooltip {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel world, Entity entity, net.minecraft.world.entity.EquipmentSlot slot) {
         createKey(stack, world.random);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag type) {
         if (stack.has(LOCK)) {
-            tooltip.add(Component.literal("§9Key: §7#" + Integer.toHexString(stack.get(LOCK))));
+            tooltip.accept(Component.literal("§9Key: §7#" + Integer.toHexString(stack.get(LOCK))));
         }
 
-        super.appendHoverText(stack, context, tooltip, type);
+        super.appendHoverText(stack, context, display, tooltip, type);
     }
 
     private static void createKey(ItemStack stack, RandomSource random) {
@@ -128,10 +132,14 @@ public class ContainerKeyItem extends ItemWithExtendableTooltip {
     }
 
     private static void setLock(BaseContainerBlockEntity entity, String lock) {
-        CompoundTag lockNbt = new CompoundTag();
-        lockNbt.putString("Lock", lock);
-
-        LockCode containerLock = lock.isEmpty() ? LockCode.NO_LOCK : LockCode.fromTag(lockNbt);
+        var containerLock = LockCode.NO_LOCK;
+        if (!lock.isEmpty()) {
+            var match = DataComponentExactPredicate.expect(LOCK, Integer.parseInt(lock));
+            containerLock = new LockCode(ItemPredicate.Builder.item()
+                    .of(BuiltInRegistries.ITEM, ThingsItems.CONTAINER_KEY)
+                    .withComponents(new DataComponentMatchers(match, java.util.Map.of()))
+                    .build());
+        }
 
         ((LockableContainerBlockEntityAccessor) entity).things$setLock(containerLock);
         final var doubleChestNeighbor = maybeGetOtherChest(entity);
@@ -141,7 +149,11 @@ public class ContainerKeyItem extends ItemWithExtendableTooltip {
     }
 
     private static String getKey(BlockEntity be) {
-        return ((ContainerLockAccessor) (Object) ((LockableContainerBlockEntityAccessor) be).things$getLock()).things$getKey();
+        if (!(be instanceof LockableContainerBlockEntityAccessor container)) return "";
+        LockCode lock = container.things$getLock();
+        if (lock.equals(LockCode.NO_LOCK)) return "";
+        var key = lock.predicate().components().exact().asPatch().get(LOCK);
+        return key == null ? "locked" : key.map(Object::toString).orElse("locked");
     }
 
     @SuppressWarnings("ConstantConditions")

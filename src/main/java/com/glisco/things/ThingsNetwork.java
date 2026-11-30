@@ -1,121 +1,125 @@
 package com.glisco.things;
 
-import io.wispforest.accessories.api.AccessoriesCapability;
 import com.glisco.things.blocks.PlacedItemBlockEntity;
 import com.glisco.things.blocks.ThingsBlocks;
-import com.glisco.things.client.DisplacementTomeScreen;
+import com.glisco.things.client.ThingsClient;
+import com.glisco.things.compat.curios.ThingsEquipment;
 import com.glisco.things.items.ThingsItems;
 import com.glisco.things.items.trinkets.AgglomerationItem;
 import com.glisco.things.items.trinkets.SocksItem;
 import com.glisco.things.misc.DisplacementTomeScreenHandler;
-import io.wispforest.owo.network.OwoNetChannel;
-import io.wispforest.owo.ops.ItemOps;
-import io.wispforest.owo.ops.WorldOps;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-public class ThingsNetwork {
+public final class ThingsNetwork {
+    private ThingsNetwork() {}
 
-    public static final Logger LOGGER = LogManager.getLogger("things-network");
-    public static final OwoNetChannel CHANNEL = OwoNetChannel.create(Things.id("main"));
+    public static void register(RegisterPayloadHandlersEvent event) {
+        var network = event.registrar("1");
 
-    private static final MenuProvider ENDER_POUCH_FACTORY = new SimpleMenuProvider((syncId, inv, player) ->
-            ChestMenu.threeRows(syncId, inv, player.getEnderChestInventory()),
-            Component.translatable("container.enderpouch"));
-
-    public static void init() {
-        CHANNEL.registerServerbound(OpenEnderChestPacket.class, (message, access) -> {
-            final var player = access.player();
-            final var capability = AccessoriesCapability.get(player);
-
-            if (capability == null || !capability.isEquipped(ThingsItems.ENDER_POUCH)) {
-                LOGGER.warn("Received illegal openEChest packet");
-                return;
-            }
-
-            player.openMenu(ENDER_POUCH_FACTORY);
-        });
-
-        CHANNEL.registerServerbound(DisplacementTomeScreenHandler.ActionPacket.class, (message, access) -> {
-            if (!(access.player().containerMenu instanceof DisplacementTomeScreenHandler handler)
-                    || !handler.stillValid(access.player())) return;
-            final var action = message.action();
-
-            switch (action) {
-                case TELEPORT -> handler.requestTeleport(message.data());
-                case CREATE_POINT -> handler.addPoint(message.data());
-                case DELETE_POINT -> {
-                    if (!handler.deletePoint(message.data())) ThingsNetwork.LOGGER.warn("Received invalid DELETE_POINT request");
-                }
-                case RENAME_POINT -> {
-                    if (!handler.renamePoint(message.data())) ThingsNetwork.LOGGER.warn("Received invalid RENAME_POINT request");
-                }
+        network.playToServer(OpenEnderChestPacket.TYPE, StreamCodec.unit(new OpenEnderChestPacket()), (packet, context) -> {
+            var player = (ServerPlayer) context.player();
+            if (ThingsEquipment.equipped(player, ThingsItems.ENDER_POUCH)) {
+                player.openMenu(new SimpleMenuProvider((id, inventory, owner) ->
+                        ChestMenu.threeRows(id, inventory, owner.getEnderChestInventory()),
+                        Component.translatable("container.enderpouch")));
             }
         });
-
-        CHANNEL.registerClientbound(DisplacementTomeScreenHandler.UpdateClientPacket.class, (message, access) -> {
-            if (!(access.runtime().screen instanceof final DisplacementTomeScreen tomeScreen)) return;
-            tomeScreen.getMenu().setBook(message.tome());
-            tomeScreen.refresh();
-        });
-
-        CHANNEL.registerServerbound(PlaceItemPacket.class, (message, access) -> {
-            final var target = message.target();
-            final var pos = target.getBlockPos().relative(target.getDirection());
-
-            final var world = access.player().serverLevel();
-            if (!access.player().canInteractWithBlock(target.getBlockPos(), 0)
-                    || !world.hasChunkAt(pos) || !world.hasChunkAt(target.getBlockPos())
-                    || !world.getBlockState(pos).isAir()) return;
-            if (!world.isInWorldBounds(pos)) {
-                LOGGER.warn("Received illegal place item packet");
-                return;
-            }
-
-            final var stack = access.player().getItemInHand(InteractionHand.MAIN_HAND);
-            if (stack.isEmpty()) return;
-
-            if (!world.getBlockState(target.getBlockPos()).isFaceSturdy(world, target.getBlockPos(), target.getDirection())) return;
-
-            if (world.setBlockAndUpdate(pos, ThingsBlocks.PLACED_ITEM.defaultBlockState()
-                    .setValue(BlockStateProperties.FACING, target.getDirection().getOpposite()))
-                    && world.getBlockEntity(pos) instanceof PlacedItemBlockEntity placed) {
-                placed.setItem(ItemOps.singleCopy(stack));
-                if (!access.player().getAbilities().instabuild) stack.shrink(1);
-            }
-        });
-
-        CHANNEL.registerServerbound(ToggleSocksJumpBoostPacket.class, (message, access) -> {
-            var player = access.player();
-            var capability = AccessoriesCapability.get(player);
-            if (capability == null || !capability.isEquipped(ThingsItems.SOCKS)) return;
-
-            var socks = capability.getEquipped(ThingsItems.SOCKS).get(0).stack();
-            if (!socks.has(SocksItem.JUMPY_AND_ENABLED)) return;
-
-            socks.set(SocksItem.JUMPY_AND_ENABLED, !socks.get(SocksItem.JUMPY_AND_ENABLED));
-
-            WorldOps.playSound(player.serverLevel(), player.position(), SoundEvents.UI_TOAST_IN, SoundSource.PLAYERS, 1, 2);
-            Things.TOGGLE_JUMP_BOOST_PARTICLES.spawn(player.serverLevel(), player.position());
-        });
-
-        CHANNEL.registerServerbound(AgglomerationItem.ScrollHandStackTrinket.class, AgglomerationItem.ScrollHandStackTrinket::scrollItemStack);
-        CHANNEL.registerServerbound(AgglomerationItem.ScrollStackFromSlotTrinket.class, AgglomerationItem.ScrollStackFromSlotTrinket::scrollItemStack);
+        network.playToServer(PlaceItemPacket.TYPE, PlaceItemPacket.CODEC,
+                (packet, context) -> placeItem(packet.target(), (ServerPlayer) context.player()));
+        network.playToServer(ToggleSocksJumpBoostPacket.TYPE, StreamCodec.unit(new ToggleSocksJumpBoostPacket()),
+                (packet, context) -> toggleSocks((ServerPlayer) context.player()));
+        network.playToServer(DisplacementTomeScreenHandler.ActionPacket.TYPE, DisplacementTomeScreenHandler.ActionPacket.CODEC,
+                (packet, context) -> {
+                    var player = (ServerPlayer) context.player();
+                    if (!(player.containerMenu instanceof DisplacementTomeScreenHandler menu) || !menu.stillValid(player)) return;
+                    switch (packet.action()) {
+                        case TELEPORT -> menu.requestTeleport(packet.data());
+                        case CREATE_POINT -> menu.addPoint(packet.data());
+                        case DELETE_POINT -> menu.deletePoint(packet.data());
+                        case RENAME_POINT -> menu.renamePoint(packet.data());
+                    }
+                });
+        network.playToServer(AgglomerationItem.ScrollHandStackTrinket.TYPE, AgglomerationItem.ScrollHandStackTrinket.CODEC,
+                (packet, context) -> AgglomerationItem.ScrollHandStackTrinket.scrollItemStack(packet, (ServerPlayer) context.player()));
+        network.playToServer(AgglomerationItem.ScrollStackFromSlotTrinket.TYPE, AgglomerationItem.ScrollStackFromSlotTrinket.CODEC,
+                (packet, context) -> AgglomerationItem.ScrollStackFromSlotTrinket.scrollItemStack(packet, (ServerPlayer) context.player()));
+        network.playToClient(DisplacementTomeScreenHandler.UpdateClientPacket.TYPE, DisplacementTomeScreenHandler.UpdateClientPacket.CODEC,
+                (packet, context) -> ThingsClient.updateTome(packet.tome()));
     }
 
+    public static void sendToServer(CustomPacketPayload payload) {
+        ClientPacketDistributor.sendToServer(payload);
+    }
 
-    public record OpenEnderChestPacket() {}
+    public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+        PacketDistributor.sendToPlayer(player, payload);
+    }
 
-    public record PlaceItemPacket(BlockHitResult target) {}
+    public static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String id) {
+        return new CustomPacketPayload.Type<>(Things.id(id));
+    }
 
-    public record ToggleSocksJumpBoostPacket() {}
+    private static void toggleSocks(ServerPlayer player) {
+        ThingsEquipment.find(player, ThingsItems.SOCKS).ifPresent(stack -> {
+            var enabled = stack.get(SocksItem.JUMPY_AND_ENABLED);
+            if (enabled == null) return;
+            stack.set(SocksItem.JUMPY_AND_ENABLED, !enabled);
+            var world = player.level();
+            world.playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_IN, SoundSource.PLAYERS, 1, 2);
+            world.sendParticles(ParticleTypes.WAX_OFF, player.getX(), player.getY() + 1,
+                    player.getZ(), 25, 0.5, 1, 0.5, 0);
+        });
+    }
+
+    private static void placeItem(BlockHitResult hit, ServerPlayer player) {
+        var world = player.level();
+        var support = hit.getBlockPos();
+        var pos = support.relative(hit.getDirection());
+        if (!player.isWithinBlockInteractionRange(support, 0) || !world.hasChunkAt(support) || !world.hasChunkAt(pos)
+                || !world.isInWorldBounds(pos) || !world.getBlockState(pos).isAir()
+                || !world.mayInteract(player, support) || !world.mayInteract(player, pos)
+                || !world.getBlockState(support).isFaceSturdy(world, support, hit.getDirection())) return;
+
+        var stack = player.getItemInHand(InteractionHand.MAIN_HAND);
+        if (stack.isEmpty()) return;
+        if (world.setBlockAndUpdate(pos, ThingsBlocks.PLACED_ITEM.defaultBlockState()
+                .setValue(BlockStateProperties.FACING, hit.getDirection().getOpposite()))
+                && world.getBlockEntity(pos) instanceof PlacedItemBlockEntity placed) {
+            placed.setItem(stack.copyWithCount(1));
+            placed.setChanged();
+            if (!player.getAbilities().instabuild) stack.shrink(1);
+        }
+    }
+
+    public record OpenEnderChestPacket() implements CustomPacketPayload {
+        public static final Type<OpenEnderChestPacket> TYPE = ThingsNetwork.type("open_ender_chest");
+        @Override public Type<OpenEnderChestPacket> type() { return TYPE; }
+    }
+
+    public record PlaceItemPacket(BlockHitResult target) implements CustomPacketPayload {
+        public static final Type<PlaceItemPacket> TYPE = ThingsNetwork.type("place_item");
+        public static final StreamCodec<RegistryFriendlyByteBuf, PlaceItemPacket> CODEC = StreamCodec.of(
+                (buffer, packet) -> buffer.writeBlockHitResult(packet.target()), buffer -> new PlaceItemPacket(buffer.readBlockHitResult()));
+        @Override public Type<PlaceItemPacket> type() { return TYPE; }
+    }
+
+    public record ToggleSocksJumpBoostPacket() implements CustomPacketPayload {
+        public static final Type<ToggleSocksJumpBoostPacket> TYPE = ThingsNetwork.type("toggle_socks_jump_boost");
+        @Override public Type<ToggleSocksJumpBoostPacket> type() { return TYPE; }
+    }
 }

@@ -1,12 +1,12 @@
 package com.glisco.things.items.trinkets;
 
+import net.minecraft.world.item.Item;
 import com.glisco.things.Things;
 import com.glisco.things.items.TrinketItemWithOptionalTooltip;
-import io.wispforest.owo.itemgroup.OwoItemSettings;
 
 public class PlaceboItem extends TrinketItemWithOptionalTooltip {
 
-    public PlaceboItem() {
-        super(new OwoItemSettings().maxCount(1));
+    public PlaceboItem(Item.Properties properties) {
+        super(properties.stacksTo(1));
     }
 }

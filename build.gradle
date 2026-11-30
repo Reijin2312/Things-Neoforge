@@ -17,39 +17,11 @@ repositories {
     maven { url = 'https://maven.shedaniel.me/' }
 }
 
-configurations {
-    bundledApis
-}
-
 dependencies {
-    // The platform libraries package their API modules as nested jars.
-    for (def library : [
-        'maven.modrinth:owo-lib:wbdHEItB',
-        'maven.modrinth:accessories:dy9BbDEy'
-    ]) {
-        implementation library
-        bundledApis library
-    }
-    implementation 'maven.modrinth:patchouli:BIogJv2D'
-    compileOnly 'maven.modrinth:rei:b8gfS9Je'
-    compileOnly 'maven.modrinth:architectury-api:xGfBrBzj'
+    implementation 'maven.modrinth:curios:MPGhs9Rw'
+    compileOnly 'maven.modrinth:rei:p0bsGl2I'
+    compileOnly 'maven.modrinth:architectury-api:EvL9NK2R'
     compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
-    annotationProcessor 'maven.modrinth:owo-lib:wbdHEItB'
-    annotationProcessor 'blue.endless:jankson:1.2.2'
-}
-
-def extractBundledApis = tasks.register('extractBundledApis', Sync) {
-    from({ configurations.bundledApis.collect { zipTree(it) } }) {
-        include 'META-INF/jars/*.jar'
-        eachFile { path = name }
-        includeEmptyDirs = false
-    }
-    into layout.buildDirectory.dir('bundled-apis')
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-}
-
-dependencies {
-    compileOnly files(fileTree(extractBundledApis.map { it.destinationDir }) { include '*.jar' }).builtBy(extractBundledApis)
 }
 
 sourceSets {
@@ -84,3 +56,8 @@ neoForge {
     }
 }
 tasks.named('jar') { from('LICENSE') }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '500']
+}

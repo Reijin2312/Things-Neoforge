@@ -1,0 +1,249 @@
+{
+  "things:arm_extender": {
+    "key": {
+      "C": "things:gleaming_compound",
+      "I": "minecraft:iron_ingot",
+      "N": "minecraft:netherite_ingot",
+      "P": "minecraft:piston",
+      "R": "minecraft:redstone_block"
+    },
+    "pattern": [
+      "RNP",
+      "ICI",
+      "PNR"
+    ],
+    "result": {
+      "id": "things:arm_extender"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:diamond_pressure_plate": {
+    "key": {
+      "d": "minecraft:diamond"
+    },
+    "pattern": [
+      "dd"
+    ],
+    "result": {
+      "id": "things:diamond_pressure_plate"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:displacement_page": {
+    "ingredients": [
+      "things:gleaming_powder",
+      "minecraft:paper",
+      "minecraft:diamond",
+      "minecraft:glow_ink_sac"
+    ],
+    "result": {
+      "Count": 1,
+      "id": "things:displacement_page"
+    },
+    "type": "minecraft:crafting_shapeless"
+  },
+  "things:displacement_tome": {
+    "key": {
+      "b": "minecraft:book",
+      "c": "things:gleaming_compound",
+      "d": "minecraft:diamond",
+      "e": "minecraft:ender_pearl",
+      "l": "minecraft:lapis_lazuli"
+    },
+    "pattern": [
+      "cec",
+      "lbl",
+      "cdc"
+    ],
+    "result": {
+      "id": "things:displacement_tome"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:ender_pouch": {
+    "key": {
+      "e": "minecraft:ender_chest",
+      "l": "minecraft:leather",
+      "p": "things:gleaming_powder",
+      "y": "minecraft:ender_eye"
+    },
+    "pattern": [
+      "ply",
+      "lel",
+      "ylp"
+    ],
+    "result": {
+      "id": "things:ender_pouch"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:hades_crystal": {
+    "key": {
+      "c": "minecraft:magma_cream",
+      "g": "things:gleaming_compound",
+      "m": "minecraft:magma_block"
+    },
+    "pattern": [
+      "mgm",
+      "cmc",
+      "mgm"
+    ],
+    "result": {
+      "id": "things:hades_crystal"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:hardening_catalyst": {
+    "key": {
+      "D": "minecraft:diamond",
+      "N": "minecraft:nether_star",
+      "O": "minecraft:obsidian",
+      "S": "minecraft:shulker_shell",
+      "n": "minecraft:netherite_ingot"
+    },
+    "pattern": [
+      "nOS",
+      "DND",
+      "SOn"
+    ],
+    "result": {
+      "id": "things:hardening_catalyst"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:infernal_scepter": {
+    "key": {
+      "/": "minecraft:blaze_rod",
+      "F": "minecraft:lava_bucket",
+      "g": "minecraft:gold_ingot",
+      "i": "minecraft:iron_ingot",
+      "n": "minecraft:netherite_ingot"
+    },
+    "pattern": [
+      " gF",
+      "n/g",
+      "in "
+    ],
+    "result": {
+      "count": 1,
+      "id": "things:infernal_scepter"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:item_magnet": {
+    "key": {
+      "e": "minecraft:ender_pearl",
+      "i": "minecraft:iron_ingot",
+      "p": "things:gleaming_powder"
+    },
+    "pattern": [
+      "p p",
+      "i i",
+      "iei"
+    ],
+    "result": {
+      "id": "things:item_magnet"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:luck_of_the_irish": {
+    "key": {
+      "c": "things:gleaming_compound",
+      "l": "#minecraft:leaves",
+      "p": "minecraft:enchanted_golden_apple"
+    },
+    "pattern": [
+      "cl ",
+      "lpl",
+      " lc"
+    ],
+    "result": {
+      "count": 1,
+      "id": "things:luck_of_the_irish"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:mining_gloves": {
+    "key": {
+      "c": "things:gleaming_compound",
+      "l": "minecraft:leather",
+      "n": "minecraft:netherite_ingot"
+    },
+    "pattern": [
+      "lnl",
+      "lll",
+      "lcl"
+    ],
+    "result": {
+      "id": "things:mining_gloves"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:monocle": {
+    "key": {
+      "g": "minecraft:gold_ingot",
+      "l": "minecraft:glass",
+      "p": "things:gleaming_powder"
+    },
+    "pattern": [
+      " g ",
+      "glg",
+      " gp"
+    ],
+    "result": {
+      "id": "things:monocle"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:rabbit_foot_charm": {
+    "key": {
+      "#": "minecraft:iron_nugget",
+      "G": "things:gleaming_powder",
+      "R": "minecraft:rabbit_foot"
+    },
+    "pattern": [
+      " # ",
+      "#G#",
+      "#R#"
+    ],
+    "result": {
+      "count": 1,
+      "id": "things:rabbit_foot_charm"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:riot_gauntlet": {
+    "key": {
+      "D": "things:gleaming_compound",
+      "O": "minecraft:obsidian",
+      "i": "minecraft:iron_ingot",
+      "n": "minecraft:netherite_ingot"
+    },
+    "pattern": [
+      "nin",
+      "iDi",
+      "iOi"
+    ],
+    "result": {
+      "count": 1,
+      "id": "things:riot_gauntlet"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:shock_absorber": {
+    "key": {
+      "C": "things:gleaming_compound",
+      "P": "minecraft:phantom_membrane",
+      "W": "#minecraft:wool"
+    },
+    "pattern": [
+      "WCW",
+      "CPC",
+      "WCW"
+    ],
+    "result": {
+      "id": "things:shock_absorber"
+    },
+    "type": "minecraft:crafting_shaped"
+  }
+}

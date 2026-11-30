@@ -3,7 +3,6 @@ package com.glisco.things.mixin.client;
 import com.glisco.things.ThingsNetwork;
 import com.glisco.things.items.trinkets.AgglomerationItem;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import io.wispforest.accessories.api.components.AccessoriesDataComponents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.player.LocalPlayer;
@@ -35,15 +34,15 @@ public abstract class MouseMixin {
         var mainHandStack = player.getMainHandItem();
         var offHandStack = player.getOffhandItem();
 
-        if (mainHandStack.getItem() instanceof AgglomerationItem && mainHandStack.has(AccessoriesDataComponents.NESTED_ACCESSORIES)) {
+        if (mainHandStack.getItem() instanceof AgglomerationItem && mainHandStack.has(AgglomerationItem.CONTENTS)) {
             scrollMainHandStack = true;
-        } else if (offHandStack.getItem() instanceof AgglomerationItem && offHandStack.has(AccessoriesDataComponents.NESTED_ACCESSORIES)) {
+        } else if (offHandStack.getItem() instanceof AgglomerationItem && offHandStack.has(AgglomerationItem.CONTENTS)) {
             scrollMainHandStack = false;
         } else {
             return true;
         }
 
-        ThingsNetwork.CHANNEL.clientHandle().send(new AgglomerationItem.ScrollHandStackTrinket(scrollMainHandStack));
+        ThingsNetwork.sendToServer(new AgglomerationItem.ScrollHandStackTrinket(scrollMainHandStack));
 
         return false;
     }

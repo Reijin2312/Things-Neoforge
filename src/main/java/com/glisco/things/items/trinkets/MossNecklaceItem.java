@@ -1,12 +1,11 @@
 package com.glisco.things.items.trinkets;
 
+import net.minecraft.world.item.Item;
 import com.glisco.things.Things;
 import com.glisco.things.client.SimplePlayerTrinketRenderer;
 import com.glisco.things.items.TrinketItemWithOptionalTooltip;
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.wispforest.accessories.api.client.AccessoryRenderer;
-import io.wispforest.accessories.api.slot.SlotReference;
-import io.wispforest.owo.itemgroup.OwoItemSettings;
+import top.theillusivec4.curios.api.SlotContext;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.model.HumanoidModel;
@@ -17,14 +16,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LightLayer;
 
-public class MossNecklaceItem extends TrinketItemWithOptionalTooltip implements SimplePlayerTrinketRenderer {
+public class MossNecklaceItem extends TrinketItemWithOptionalTooltip {
 
-    public MossNecklaceItem() {
-        super(new OwoItemSettings().maxCount(1));
+    public MossNecklaceItem(Item.Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     @Override
-    public void tick(ItemStack stack, SlotReference reference) {
+    public void tick(ItemStack stack, SlotContext reference, net.minecraft.world.entity.LivingEntity wearer) {
         if (!(reference.entity() instanceof ServerPlayer player)) return;
 
         int daytime = (int) player.level().getDayTime() % 24000;
@@ -40,18 +39,20 @@ public class MossNecklaceItem extends TrinketItemWithOptionalTooltip implements 
     }
 
     @Override
-    public void onUnequip(ItemStack stack, SlotReference reference) {
+    public void onUnequip(ItemStack stack, SlotContext reference, net.minecraft.world.entity.LivingEntity wearer) {
         if (!(reference.entity() instanceof ServerPlayer player)) return;
 
         if (player.hasEffect(MobEffects.REGENERATION))
             player.removeEffect(MobEffects.REGENERATION);
     }
 
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public <M extends LivingEntity> void align(ItemStack stack, SlotReference reference, HumanoidModel<M> model, PoseStack matrices) {
-        AccessoryRenderer.transformToModelPart(matrices, model.body, 0, 0.7, 1);
-        matrices.scale(.5f, .5f, .5f);
-        matrices.translate(0, 0, 0.025);
+    public static final class Renderer implements SimplePlayerTrinketRenderer {
+        @Override
+        @OnlyIn(Dist.CLIENT)
+        public void align(ItemStack stack, SlotContext reference, HumanoidModel<?> model, PoseStack matrices) {
+            SimplePlayerTrinketRenderer.moveToPart(matrices, model.body, 0, 0.7, 1);
+            matrices.scale(.5f, .5f, .5f);
+            matrices.translate(0, 0, 0.025);
+        }
     }
 }

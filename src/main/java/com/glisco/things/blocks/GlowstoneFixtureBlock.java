@@ -1,5 +1,6 @@
 package com.glisco.things.blocks;
 
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.*;
 import net.minecraft.core.BlockPos;
@@ -52,8 +53,8 @@ public class GlowstoneFixtureBlock extends DirectionalBlock implements SimpleWat
     private static final VoxelShape SHAPE_WEST = Shapes.or(BASE_WEST, GLOWSTONE_WEST);
     private static final VoxelShape SHAPE_EAST = Shapes.or(BASE_EAST, GLOWSTONE_EAST);
 
-    public GlowstoneFixtureBlock() {
-        super(Properties.of().noOcclusion().lightLevel(state -> 15).requiresCorrectToolForDrops().strength(1));
+    public GlowstoneFixtureBlock(BlockBehaviour.Properties properties) {
+        super(properties.noOcclusion().lightLevel(state -> 15).requiresCorrectToolForDrops().strength(1));
         this.registerDefaultState(this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
     }
 
@@ -95,7 +96,7 @@ public class GlowstoneFixtureBlock extends DirectionalBlock implements SimpleWat
         double y = center.y() + facing.getStepY() * .35f;
         double z = center.z() + facing.getStepZ() * .35f;
 
-        world.addParticle(new DustParticleOptions(new Vector3f(1, 1, 1), 1),
+        world.addParticle(new DustParticleOptions(0xFFFFFF, 1),
                 x, y, z, 0, 0, 0);
     }
 
@@ -108,9 +109,10 @@ public class GlowstoneFixtureBlock extends DirectionalBlock implements SimpleWat
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState newState, LevelAccessor world, BlockPos pos, BlockPos posFrom) {
+    protected BlockState updateShape(BlockState state, LevelReader world, net.minecraft.world.level.ScheduledTickAccess ticks,
+                                     BlockPos pos, Direction direction, BlockPos posFrom, BlockState newState, RandomSource random) {
         if (state.getValue(BlockStateProperties.WATERLOGGED)) {
-            world.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
         }
 
         return direction == state.getValue(FACING) && !state.canSurvive(world, pos) ? Blocks.AIR.defaultBlockState() : state;
@@ -118,6 +120,6 @@ public class GlowstoneFixtureBlock extends DirectionalBlock implements SimpleWat
 
     @Override
     protected MapCodec<? extends DirectionalBlock> codec() {
-        return null;
+        return simpleCodec(GlowstoneFixtureBlock::new);
     }
 }

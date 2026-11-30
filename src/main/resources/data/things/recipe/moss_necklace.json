@@ -6,18 +6,10 @@
     "gmg"
   ],
   "key": {
-    "t": {
-      "item": "minecraft:ghast_tear"
-    },
-    "g": {
-      "item": "minecraft:gold_ingot"
-    },
-    "c": {
-      "item": "things:gleaming_compound"
-    },
-    "m": {
-      "item": "minecraft:mossy_cobblestone"
-    }
+    "t": "minecraft:ghast_tear",
+    "g": "minecraft:gold_ingot",
+    "c": "things:gleaming_compound",
+    "m": "minecraft:mossy_cobblestone"
   },
   "result": {
     "id": "things:moss_necklace"

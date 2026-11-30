@@ -1,8 +1,8 @@
 package com.glisco.things.items.generic;
 
+import net.minecraft.world.item.Item;
 import com.glisco.things.Things;
 import com.glisco.things.items.ThingsItems;
-import io.wispforest.owo.itemgroup.OwoItemSettings;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BucketItem;
@@ -12,8 +12,8 @@ import net.minecraft.world.level.material.Fluids;
 
 public class BemptyUcketItem extends BucketItem {
 
-    public BemptyUcketItem() {
-        super(Fluids.EMPTY, new OwoItemSettings().maxCount(1));
+    public BemptyUcketItem(Item.Properties properties) {
+        super(Fluids.EMPTY, properties.stacksTo(1));
     }
 
     @Override

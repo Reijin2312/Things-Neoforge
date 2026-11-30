@@ -2,9 +2,12 @@ package com.glisco.things.misc;
 
 import com.glisco.things.Things;
 import com.glisco.things.ThingsNetwork;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import com.glisco.things.items.ThingsItems;
 import com.glisco.things.items.generic.DisplacementTomeItem;
-import io.wispforest.owo.client.screens.ScreenUtils;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -63,7 +66,7 @@ public class DisplacementTomeScreenHandler extends AbstractContainerMenu {
             serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.MASTER, 1, 1);
             serverPlayer.closeContainer();
         } else {
-            ThingsNetwork.CHANNEL.clientHandle().send(ActionPacket.teleport(location));
+            ThingsNetwork.sendToServer(ActionPacket.teleport(location));
         }
     }
 
@@ -81,7 +84,7 @@ public class DisplacementTomeScreenHandler extends AbstractContainerMenu {
                     DisplacementTomeItem.Target.fromPlayer(player), name, false);
             updateClient();
         } else {
-            ThingsNetwork.CHANNEL.clientHandle().send(ActionPacket.create(name));
+            ThingsNetwork.sendToServer(ActionPacket.create(name));
         }
     }
 
@@ -91,7 +94,7 @@ public class DisplacementTomeScreenHandler extends AbstractContainerMenu {
             updateClient();
             return result;
         } else {
-            ThingsNetwork.CHANNEL.clientHandle().send(ActionPacket.delete(name));
+            ThingsNetwork.sendToServer(ActionPacket.delete(name));
             return true;
         }
     }
@@ -102,13 +105,13 @@ public class DisplacementTomeScreenHandler extends AbstractContainerMenu {
             updateClient();
             return result;
         } else {
-            ThingsNetwork.CHANNEL.clientHandle().send(ActionPacket.rename(data));
+            ThingsNetwork.sendToServer(ActionPacket.rename(data));
             return true;
         }
     }
 
     private void updateClient() {
-        ThingsNetwork.CHANNEL.serverHandle(this.player).send(new UpdateClientPacket(book));
+        ThingsNetwork.sendToPlayer((ServerPlayer) this.player, new UpdateClientPacket(book));
     }
 
     public ItemStack getBook() {
@@ -125,12 +128,26 @@ public class DisplacementTomeScreenHandler extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        return ScreenUtils.handleSlotTransfer(this, index, 0);
+        return ItemStack.EMPTY;
     }
 
-    public record UpdateClientPacket(ItemStack tome) {}
+    public record UpdateClientPacket(ItemStack tome) implements CustomPacketPayload {
+        public static final Type<UpdateClientPacket> TYPE = ThingsNetwork.type("update_displacement_tome");
+        public static final StreamCodec<RegistryFriendlyByteBuf, UpdateClientPacket> CODEC = ItemStack.OPTIONAL_STREAM_CODEC
+                .map(UpdateClientPacket::new, UpdateClientPacket::tome);
 
-    public record ActionPacket(Action action, String data) {
+        @Override public Type<UpdateClientPacket> type() { return TYPE; }
+    }
+
+    public record ActionPacket(Action action, String data) implements CustomPacketPayload {
+        public static final Type<ActionPacket> TYPE = ThingsNetwork.type("displacement_tome_action");
+        public static final StreamCodec<FriendlyByteBuf, ActionPacket> CODEC = StreamCodec.of((buffer, packet) -> {
+            buffer.writeEnum(packet.action());
+            buffer.writeUtf(packet.data(), 129);
+        }, buffer -> new ActionPacket(buffer.readEnum(Action.class), buffer.readUtf(129)));
+
+        @Override public Type<ActionPacket> type() { return TYPE; }
+
         public enum Action {TELEPORT, DELETE_POINT, RENAME_POINT, CREATE_POINT}
 
         public static ActionPacket teleport(String where) {
