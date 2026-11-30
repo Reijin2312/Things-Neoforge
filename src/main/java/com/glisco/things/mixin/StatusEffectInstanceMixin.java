@@ -1,7 +1,6 @@
 package com.glisco.things.mixin;
 
 import io.wispforest.accessories.api.AccessoriesCapability;
-import com.glisco.things.Things;
 import com.glisco.things.items.ThingsItems;
 import com.glisco.things.misc.ExtendedStatusEffectInstance;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -24,7 +23,7 @@ public abstract class StatusEffectInstanceMixin implements ExtendedStatusEffectI
 
         var capability = AccessoriesCapability.get(things$attachedEntity);
 
-        if(capability == null || !capability.isEquipped(ThingsItems.BROKEN_WATCH))
+        if (capability == null || !capability.isEquipped(ThingsItems.BROKEN_WATCH)) return;
 
         if (things$tickNum == 2) {
             cir.setReturnValue(duration);

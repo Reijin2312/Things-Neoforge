@@ -34,7 +34,14 @@ public final class ThingsGameTests {
                 helper.assertTrue(BuiltInRegistries.BLOCK.get(Things.id(name)) == block, "Missing block " + name));
 
         var recipes = helper.getLevel().getRecipeManager();
-        for (String recipe : new String[] {"displacement_tome", "bater_wucket", "agglomerate", "empty_agglomeration"}) {
+        for (String recipe : java.util.List.of(
+                "agglomerate", "arm_extender", "bater_wucket", "bempty_ucket", "container_key",
+                "deepslate_glowstone_fixture", "diamond_pressure_plate", "displacement_page", "displacement_tome", "empty_agglomeration",
+                "enchanted_wax_gland", "ender_pouch", "gleaming_compound", "hades_crystal", "hardening_catalyst",
+                "infernal_scepter", "item_magnet", "jumpy_sock_crafting", "luck_of_the_irish", "mining_gloves",
+                "monocle", "moss_necklace", "placebo", "quartz_glowstone_fixture", "rabbit_foot_charm",
+                "riot_gauntlet", "shock_absorber", "sock_upgrade_crafting", "socks", "stone_glowstone_fixture",
+                "things_almanac")) {
             helper.assertTrue(recipes.byKey(Things.id(recipe)).isPresent(), "Missing recipe " + recipe);
         }
         helper.assertTrue(helper.getLevel().registryAccess().registryOrThrow(Registries.PLACED_FEATURE)
@@ -86,6 +93,161 @@ public final class ThingsGameTests {
                 "Bempty Ucket must remain empty when used by automation");
         helper.assertTrue(water.getContainer() == full && voidBucket.getContainer() == empty,
                 "Automation must preserve the Things bucket item");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void placedItemRotatesAndReturnsItsStack(GameTestHelper helper) {
+        GameplayChecks.placedItemRotatesAndReturnsItsStack(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void fixturesHoldWaterAndNeedSupport(GameTestHelper helper) {
+        GameplayChecks.fixturesHoldWaterAndNeedSupport(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void diamondPlateRespondsOnlyToPlayers(GameTestHelper helper) {
+        GameplayChecks.diamondPlateRespondsOnlyToPlayers(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void gleamingOresDropPowderOrSilkTouchBlocks(GameTestHelper helper) {
+        GameplayChecks.gleamingOresDropPowderOrSilkTouchBlocks(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void keyLocksChestAndRejectsOtherKeys(GameTestHelper helper) {
+        GameplayChecks.keyLocksChestAndRejectsOtherKeys(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void magnetPullsItemAndRecharges(GameTestHelper helper) {
+        GameplayChecks.magnetPullsItemAndRecharges(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void scepterConsumesAmmoAndSpawnsProjectile(GameTestHelper helper) {
+        GameplayChecks.scepterConsumesAmmoAndSpawnsProjectile(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void sockRecipesPreserveUpgradesAndCapSpeed(GameTestHelper helper) {
+        GameplayChecks.sockRecipesPreserveUpgradesAndCapSpeed(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void agglomerationRecipeEnforcesSharedSlots(GameTestHelper helper) {
+        GameplayChecks.agglomerationRecipeEnforcesSharedSlots(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void pistonCrushesIngredientsIntoBrokenWatch(GameTestHelper helper) {
+        GameplayChecks.pistonCrushesIngredientsIntoBrokenWatch(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void displacementTomeConsumesFuelOnlyWhenTeleporting(GameTestHelper helper) {
+        GameplayChecks.displacementTomeConsumesFuelOnlyWhenTeleporting(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void cauldronBucketsKeepTheirStack(GameTestHelper helper) {
+        GameplayChecks.cauldronBucketsKeepTheirStack(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void accessoriesApplyAndRemoveStatusEffects(GameTestHelper helper) {
+        GameplayChecks.accessoriesApplyAndRemoveStatusEffects(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void socksChangeWalkingSpeedAndRespectJumpToggle(GameTestHelper helper) {
+        GameplayChecks.socksChangeWalkingSpeedAndRespectJumpToggle(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void equippedAppleFeedsOnlyWhenHungry(GameTestHelper helper) {
+        GameplayChecks.equippedAppleFeedsOnlyWhenHungry(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void watchExtendsEffectsAndAbsorberReducesImpactDamage(GameTestHelper helper) {
+        GameplayChecks.watchExtendsEffectsAndAbsorberReducesImpactDamage(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void armExtenderAddsBothReachAttributes(GameTestHelper helper) {
+        GameplayChecks.armExtenderAddsBothReachAttributes(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void almanacAndRecallPotionKeepTheirUseContract(GameTestHelper helper) {
+        GameplayChecks.almanacAndRecallPotionKeepTheirUseContract(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void hardeningCatalystWorksInAnvil(GameTestHelper helper) {
+        GameplayChecks.hardeningCatalystWorksInAnvil(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void luckyAccessoryChangesPoisonousPotatoConsumption(GameTestHelper helper) {
+        GameplayChecks.luckyAccessoryChangesPoisonousPotatoConsumption(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void placeboCanPreservePotionAfterDrinking(GameTestHelper helper) {
+        GameplayChecks.placeboCanPreservePotionAfterDrinking(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void waxGlandAddsBuoyancyInFluids(GameTestHelper helper) {
+        GameplayChecks.waxGlandAddsBuoyancyInFluids(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void enderPouchOpensOnlyWhileEquipped(GameTestHelper helper) {
+        GameplayChecks.enderPouchOpensOnlyWhileEquipped(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void mossNecklaceRegeneratesInBrightLight(GameTestHelper helper) {
+        GameplayChecks.mossNecklaceRegeneratesInBrightLight(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void retributionGrantsStrengthAfterBlocking(GameTestHelper helper) {
+        GameplayChecks.retributionGrantsStrengthAfterBlocking(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void brewingStandMakesRecallPotions(GameTestHelper helper) {
+        GameplayChecks.brewingStandMakesRecallPotions(helper);
         helper.succeed();
     }
 }

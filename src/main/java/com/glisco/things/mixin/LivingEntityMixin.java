@@ -87,20 +87,6 @@ public abstract class LivingEntityMixin extends Entity implements AccessoriesAPI
         return originalFallDamage;
     }
 
-    @ModifyArg(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
-    private float decreaseKineticDamage(DamageSource source, float damage) {
-        if (source.type() != this.level().damageSources().flyIntoWall().type())
-            return damage;
-
-        var capability = AccessoriesCapability.get((LivingEntity) (Object) this);
-
-        if (capability != null && capability.isEquipped(ThingsItems.SHOCK_ABSORBER)) {
-            return damage / 4;
-        }
-
-        return damage;
-    }
-
     @ModifyArg(method = "readAdditionalSaveData", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"), index = 1)
     private Object attachPlayerToEffect(Object effect) {
         ((ExtendedStatusEffectInstance) effect).things$setAttachedEntity((LivingEntity) (Object) this);

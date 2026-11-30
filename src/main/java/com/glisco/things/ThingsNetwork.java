@@ -33,17 +33,7 @@ public class ThingsNetwork {
             Component.translatable("container.enderpouch"));
 
     public static void init() {
-        CHANNEL.registerServerbound(OpenEnderChestPacket.class, (message, access) -> {
-            final var player = access.player();
-            final var capability = AccessoriesCapability.get(player);
-
-            if (capability == null || !capability.isEquipped(ThingsItems.ENDER_POUCH)) {
-                LOGGER.warn("Received illegal openEChest packet");
-                return;
-            }
-
-            player.openMenu(ENDER_POUCH_FACTORY);
-        });
+        CHANNEL.registerServerbound(OpenEnderChestPacket.class, (message, access) -> openEnderPouch(access.player()));
 
         CHANNEL.registerServerbound(DisplacementTomeScreenHandler.ActionPacket.class, (message, access) -> {
             if (!(access.player().containerMenu instanceof DisplacementTomeScreenHandler handler)
@@ -118,4 +108,14 @@ public class ThingsNetwork {
     public record PlaceItemPacket(BlockHitResult target) {}
 
     public record ToggleSocksJumpBoostPacket() {}
+
+    public static void openEnderPouch(net.minecraft.server.level.ServerPlayer player) {
+        var capability = AccessoriesCapability.get(player);
+        if (capability == null || !capability.isEquipped(ThingsItems.ENDER_POUCH)) {
+            LOGGER.warn("Received illegal openEChest packet");
+            return;
+        }
+
+        player.openMenu(ENDER_POUCH_FACTORY);
+    }
 }
