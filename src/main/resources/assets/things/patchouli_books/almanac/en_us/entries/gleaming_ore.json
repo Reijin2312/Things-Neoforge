@@ -1,0 +1,19 @@
+{
+  "name": "Gleaming Ore",
+  "category": "things:blocks",
+  "icon": "things:gleaming_ore",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(d)Gleaming Ore$() is most important in the majority of endeavours aiming to create a $(6)Thing$(). It can be found deep within the bowels of the earth where the stones meet, and will drop some $(l:things:items/gleaming_materials)Gleaming Powder$(/l) if harvested using at least a $(d)Diamond Pickaxe$(). Enchanting this tool with $(6)Fortune$() could prove useful when ore is sparse, although the increase in yield might disappoint."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "![](things:textures/gui/gleaming_ore_patchouli.png,fit)$(br2)Some $(d)Gleaming Ore$() in its natural habitat. *$(7)It glows$()*"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:gleaming_ore": 0,
+    "things:deepslate_gleaming_ore": 0
+  }
+}

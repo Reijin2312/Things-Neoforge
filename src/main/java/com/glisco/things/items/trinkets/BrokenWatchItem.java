@@ -6,6 +6,6 @@ import io.wispforest.owo.itemgroup.OwoItemSettings;
 
 public class BrokenWatchItem extends TrinketItemWithOptionalTooltip {
     public BrokenWatchItem() {
-        super(new OwoItemSettings().group(Things.THINGS_GROUP).maxCount(1));
+        super(new OwoItemSettings().maxCount(1));
     }
 }

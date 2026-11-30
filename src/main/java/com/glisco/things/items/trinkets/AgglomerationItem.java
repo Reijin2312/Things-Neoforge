@@ -5,6 +5,7 @@ import com.glisco.things.items.ThingsItems;
 import com.glisco.things.mixin.ItemUsageContextAccessor;
 import com.glisco.things.text.AgglomerationTooltipData;
 import com.glisco.things.text.TooltipComponentText;
+import com.mojang.blaze3d.vertex.PoseStack;
 import io.wispforest.accessories.Accessories;
 import io.wispforest.accessories.api.AccessoriesAPI;
 import io.wispforest.accessories.api.AccessoryItem;
@@ -23,29 +24,32 @@ import io.wispforest.endec.impl.StructEndecBuilder;
 import io.wispforest.owo.network.ServerAccess;
 import io.wispforest.owo.serialization.CodecUtils;
 import io.wispforest.owo.serialization.endec.MinecraftEndecs;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.util.TriState;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.model.EntityModel;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.component.ComponentType;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.StackReference;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUsageContext;
-import net.minecraft.item.Items;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.screen.slot.Slot;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.*;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -57,66 +61,66 @@ import java.util.function.Supplier;
 public class AgglomerationItem extends AccessoryItem implements AccessoryNest, AccessoryRenderer {
 
     public AgglomerationItem() {
-        super(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON));
+        super(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
     }
 
     //--------
 
     @Override
-    public boolean onClicked(ItemStack stack, ItemStack otherStack, Slot slot, ClickType clickType, PlayerEntity player, StackReference cursorStackReference) {
+    public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack otherStack, Slot slot, ClickAction clickType, Player player, SlotAccess cursorStackReference) {
         return getStackAndRun(stack, player, innerStack -> {
-            return innerStack.onClicked(ItemStack.EMPTY, slot, clickType, player, cursorStackReference);
+            return innerStack.overrideOtherStackedOnMe(ItemStack.EMPTY, slot, clickType, player, cursorStackReference);
         }, () -> false);
     }
 
     @Override
-    public ActionResult useOnBlock(ItemUsageContext context) {
-        return getStackAndRun(context.getStack(), context.getPlayer(), innerStack -> {
-            return innerStack.useOnBlock(new ItemUsageContext(context.getWorld(), context.getPlayer(), context.getHand(), innerStack, ((ItemUsageContextAccessor)context).things$getHitResult()));
-        }, () -> ActionResult.FAIL);
+    public InteractionResult useOn(UseOnContext context) {
+        return getStackAndRun(context.getItemInHand(), context.getPlayer(), innerStack -> {
+            return innerStack.useOn(new UseOnContext(context.getLevel(), context.getPlayer(), context.getHand(), innerStack, ((ItemUsageContextAccessor)context).things$getHitResult()));
+        }, () -> InteractionResult.FAIL);
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
-        return getStackAndRun(stack, user instanceof PlayerEntity player ? player : null, innerStack -> {
-            return innerStack.finishUsing(world, user);
+    public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity user) {
+        return getStackAndRun(stack, user instanceof Player player ? player : null, innerStack -> {
+            return innerStack.finishUsingItem(world, user);
         }, () -> stack);
     }
 
     @Override
-    public boolean onStackClicked(ItemStack stack, Slot slot, ClickType clickType, PlayerEntity player) {
-        return getStackAndRun(stack, player, innerStack -> innerStack.onStackClicked(slot, clickType, player), () -> false);
+    public boolean overrideStackedOnOther(ItemStack stack, Slot slot, ClickAction clickType, Player player) {
+        return getStackAndRun(stack, player, innerStack -> innerStack.overrideStackedOnOther(slot, clickType, player), () -> false);
     }
 
     @Override
-    public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        return getStackAndRun(stack, attacker instanceof PlayerEntity player ? player : null, innerStack -> {
-            innerStack.postHit(target, ((PlayerEntity) attacker));
+    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        return getStackAndRun(stack, attacker instanceof Player player ? player : null, innerStack -> {
+            innerStack.hurtEnemy(target, ((Player) attacker));
 
             return true;
         }, () -> false);
     }
 
     @Override
-    public boolean postMine(ItemStack stack, World world, BlockState state, BlockPos pos, LivingEntity miner) {
-        return getStackAndRun(stack, miner instanceof PlayerEntity player ? player : null, innerStack -> {
-            innerStack.postMine(world, state, pos, ((PlayerEntity) miner));
+    public boolean mineBlock(ItemStack stack, Level world, BlockState state, BlockPos pos, LivingEntity miner) {
+        return getStackAndRun(stack, miner instanceof Player player ? player : null, innerStack -> {
+            innerStack.mineBlock(world, state, pos, ((Player) miner));
 
             return true;
         }, () -> false);
     }
 
     @Override
-    public ActionResult useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
-        return getStackAndRun(stack, user, innerStack -> innerStack.useOnEntity(user, entity, hand), () -> ActionResult.FAIL);
+    public InteractionResult interactLivingEntity(ItemStack stack, Player user, LivingEntity entity, InteractionHand hand) {
+        return getStackAndRun(stack, user, innerStack -> innerStack.interactLivingEntity(user, entity, hand), () -> InteractionResult.FAIL);
     }
 
     @Override
-    public boolean isUsedOnRelease(ItemStack stack) {
-        return getStackAndRun(stack, null, ItemStack::isUsedOnRelease, () -> false);
+    public boolean useOnRelease(ItemStack stack) {
+        return getStackAndRun(stack, null, ItemStack::useOnRelease, () -> false);
     }
 
-    public <T> T getStackAndRun(ItemStack stack, PlayerEntity player, Function<ItemStack, T> methodPassthru, Supplier<T> error){
+    public <T> T getStackAndRun(ItemStack stack, Player player, Function<ItemStack, T> methodPassthru, Supplier<T> error){
         var value = AccessoryNest.attemptFunction(stack, player, map -> {
             int index = 0;
 
@@ -139,7 +143,7 @@ public class AgglomerationItem extends AccessoryItem implements AccessoryNest, A
     //--------
 
     public static void scrollSelectedStack(ItemStack stack){
-        stack.apply(SelectedStackComponent.COMPONENT_TYPE, SelectedStackComponent.DEFAULT, component -> {
+        stack.update(SelectedStackComponent.COMPONENT_TYPE, SelectedStackComponent.DEFAULT, component -> {
             return new SelectedStackComponent(component.index() == 0 ? 1 : 0);
         });
     }
@@ -158,17 +162,17 @@ public class AgglomerationItem extends AccessoryItem implements AccessoryNest, A
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        var data = AccessoryNestUtils.getData(user.getStackInHand(hand));
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+        var data = AccessoryNestUtils.getData(user.getItemInHand(hand));
 
         if(data != null) {
             for (var stack : data.accessories()) {
                 if (stack.isEmpty()) {
                     var cake = new ItemStack(Items.CAKE);
-                    cake.set(DataComponentTypes.ITEM_NAME, Text.translatable("item.things.consolation_cake"));
+                    cake.set(DataComponents.ITEM_NAME, Component.translatable("item.things.consolation_cake"));
 
-                    user.getInventory().offerOrDrop(cake);
-                    return TypedActionResult.success(ItemStack.EMPTY);
+                    user.getInventory().placeItemBackInInventory(cake);
+                    return InteractionResultHolder.success(ItemStack.EMPTY);
                 }
             }
         }
@@ -194,9 +198,9 @@ public class AgglomerationItem extends AccessoryItem implements AccessoryNest, A
 
         if(!isInnerStacksValid && validators.contains(Accessories.of("component"))) {
             var state = AccessoriesAPI.getPredicate(Accessories.of("component"))
-                    .isValid(slot.entity().getWorld(), slotType, slot.slot(), stack);
+                    .isValid(slot.entity().level(), slotType, slot.slot(), stack);
 
-            if(state == TriState.TRUE) return true;
+            if (state.orElse(false)) return true;
         }
 
         return isInnerStacksValid;
@@ -210,35 +214,35 @@ public class AgglomerationItem extends AccessoryItem implements AccessoryNest, A
     }
 
     @Override
-    public void getExtraTooltip(ItemStack stack, List<Text> tooltips, TooltipContext tooltipContext, TooltipType tooltipType) {
+    public void getExtraTooltip(ItemStack stack, List<Component> tooltips, TooltipContext tooltipContext, TooltipFlag tooltipType) {
         var data = AccessoryNestUtils.getData(stack);
 
         if(data == null) return;
 
         var subStacks = data.accessories();
 
-        var innerTooltipData = new ArrayList<Text>();
+        var innerTooltipData = new ArrayList<Component>();
 
         for (int i = 0; i < subStacks.size(); i++) {
             var subStack = subStacks.get(i);
 
-            var subTooltip = subStacks.get(i).getTooltip(tooltipContext,null, tooltipType);
+            var subTooltip = subStacks.get(i).getTooltipLines(tooltipContext,null, tooltipType);
 
             for (int j = 0; j < subTooltip.size(); j++) {
                 if (j == 0) {
-                    var text = new TooltipComponentText(new AgglomerationTooltipData(Text.literal(getSelectedIndex(stack) == i ? "> " : "• "), subStack, subTooltip.get(j)));
+                    var text = new TooltipComponentText(new AgglomerationTooltipData(Component.literal(getSelectedIndex(stack) == i ? "> " : "• "), subStack, subTooltip.get(j)));
 
                     innerTooltipData.add(text);
                 } else {
-                    innerTooltipData.add(Text.literal("  ").append(subTooltip.get(j)));
+                    innerTooltipData.add(Component.literal("  ").append(subTooltip.get(j)));
                 }
             }
         }
 
         for (var subStack : subStacks) {
             if (!subStack.isEmpty()) continue;
-            innerTooltipData.add(Text.empty());
-            innerTooltipData.add(Text.translatable("item.things.consolation_cake.hint"));
+            innerTooltipData.add(Component.empty());
+            innerTooltipData.add(Component.translatable("item.things.consolation_cake.hint"));
         }
 
         tooltips.addAll(0, innerTooltipData);
@@ -247,15 +251,15 @@ public class AgglomerationItem extends AccessoryItem implements AccessoryNest, A
     @Override
     public void onStackChanges(ItemStack holderStack, AccessoryNestContainerContents data, @Nullable LivingEntity livingEntity) {
         for (var accessory : data.accessories()) {
-            if (accessory.isOf(Items.AIR) && livingEntity instanceof ServerPlayerEntity player) {
+            if (accessory.is(Items.AIR) && livingEntity instanceof ServerPlayer player) {
                 Things.AN_AMAZINGLY_EXPENSIVE_MISTAKE_CRITERION.trigger(player);
             }
         }
     }
 
     @Override
-    @Environment(EnvType.CLIENT)
-    public <M extends LivingEntity> void render(ItemStack stack, SlotReference reference, MatrixStack matrices, EntityModel<M> model, VertexConsumerProvider multiBufferSource, int light, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+    @OnlyIn(Dist.CLIENT)
+    public <M extends LivingEntity> void render(ItemStack stack, SlotReference reference, PoseStack matrices, EntityModel<M> model, MultiBufferSource multiBufferSource, int light, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!Things.CONFIG.renderAgglomerationTrinket()) return;
 
         AccessoryNest.attemptConsumer(stack, reference, map -> {
@@ -264,9 +268,9 @@ public class AgglomerationItem extends AccessoryItem implements AccessoryNest, A
                 var renderer = AccessoriesRendererRegistry.getRender(subStack);
 
                 if (renderer != null) {
-                    matrices.push();
+                    matrices.pushPose();
                     renderer.render(subStack, reference, matrices, model, multiBufferSource, light, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);
-                    matrices.pop();
+                    matrices.popPose();
                 }
             });
         });
@@ -276,24 +280,28 @@ public class AgglomerationItem extends AccessoryItem implements AccessoryNest, A
 
     public record ScrollHandStackTrinket(boolean mainHandStack){
         public static void scrollItemStack(ScrollHandStackTrinket message, ServerAccess access){
-            var stack = message.mainHandStack ? access.player().getMainHandStack() : access.player().getOffHandStack();
+            var stack = message.mainHandStack ? access.player().getMainHandItem() : access.player().getOffhandItem();
+
+            if (!stack.is(ThingsItems.AGGLOMERATION)) return;
+            var data = AccessoryNestUtils.getData(stack);
+            if (data.accessories().isEmpty()) return;
 
             AgglomerationItem.scrollSelectedStack(stack);
 
-            var data = AccessoryNestUtils.getData(stack);
-
-            access.player().sendMessageToClient(Text.literal("> ")
-                    .append(Text.translatable(data.accessories().get(getSelectedIndex(stack)).getTranslationKey())), true);
+            access.player().displayClientMessage(Component.literal("> ")
+                    .append(data.accessories().get(getSelectedIndex(stack)).getHoverName()), true);
         }
     }
 
     public record ScrollStackFromSlotTrinket(boolean fromPlayerInv, int slotId){
         public static void scrollItemStack(ScrollStackFromSlotTrinket message, ServerAccess access){
+            int limit = message.fromPlayerInv ? 9 : access.player().containerMenu.slots.size();
+            if (message.slotId < 0 || message.slotId >= limit) return;
             var stack = message.fromPlayerInv
-                    ? access.player().getInventory().getStack(message.slotId)
-                    : access.player().currentScreenHandler.getSlot(message.slotId).getStack();
+                    ? access.player().getInventory().getItem(message.slotId)
+                    : access.player().containerMenu.getSlot(message.slotId).getItem();
 
-            if(stack == null) return;
+            if (!stack.is(ThingsItems.AGGLOMERATION)) return;
 
             AgglomerationItem.scrollSelectedStack(stack);
         }
@@ -307,10 +315,10 @@ public class AgglomerationItem extends AccessoryItem implements AccessoryNest, A
                 SelectedStackComponent::new
         );
 
-        public static final ComponentType<SelectedStackComponent> COMPONENT_TYPE = ComponentType.<SelectedStackComponent>builder()
-                .codec(CodecUtils.toCodec(ENDEC))
-                .packetCodec(CodecUtils.toPacketCodec(ENDEC))
-                .cache()
+        public static final DataComponentType<SelectedStackComponent> COMPONENT_TYPE = DataComponentType.<SelectedStackComponent>builder()
+                .persistent(CodecUtils.toCodec(ENDEC))
+                .networkSynchronized(CodecUtils.toPacketCodec(ENDEC))
+                .cacheEncoding()
                 .build();
     }
 }

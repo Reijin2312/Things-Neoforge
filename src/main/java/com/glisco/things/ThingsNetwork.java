@@ -1,5 +1,6 @@
 package com.glisco.things;
 
+import io.wispforest.accessories.api.AccessoriesCapability;
 import com.glisco.things.blocks.PlacedItemBlockEntity;
 import com.glisco.things.blocks.ThingsBlocks;
 import com.glisco.things.client.DisplacementTomeScreen;
@@ -10,15 +11,15 @@ import com.glisco.things.misc.DisplacementTomeScreenHandler;
 import io.wispforest.owo.network.OwoNetChannel;
 import io.wispforest.owo.ops.ItemOps;
 import io.wispforest.owo.ops.WorldOps;
-import net.minecraft.screen.GenericContainerScreenHandler;
-import net.minecraft.screen.NamedScreenHandlerFactory;
-import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.property.Properties;
-import net.minecraft.text.Text;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.phys.BlockHitResult;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -27,25 +28,26 @@ public class ThingsNetwork {
     public static final Logger LOGGER = LogManager.getLogger("things-network");
     public static final OwoNetChannel CHANNEL = OwoNetChannel.create(Things.id("main"));
 
-    private static final NamedScreenHandlerFactory ENDER_POUCH_FACTORY = new SimpleNamedScreenHandlerFactory((syncId, inv, player) ->
-            GenericContainerScreenHandler.createGeneric9x3(syncId, inv, player.getEnderChestInventory()),
-            Text.translatable("container.enderpouch"));
+    private static final MenuProvider ENDER_POUCH_FACTORY = new SimpleMenuProvider((syncId, inv, player) ->
+            ChestMenu.threeRows(syncId, inv, player.getEnderChestInventory()),
+            Component.translatable("container.enderpouch"));
 
     public static void init() {
         CHANNEL.registerServerbound(OpenEnderChestPacket.class, (message, access) -> {
             final var player = access.player();
-            final var capability = player.accessoriesCapability();
+            final var capability = AccessoriesCapability.get(player);
 
             if (capability == null || !capability.isEquipped(ThingsItems.ENDER_POUCH)) {
                 LOGGER.warn("Received illegal openEChest packet");
                 return;
             }
 
-            player.openHandledScreen(ENDER_POUCH_FACTORY);
+            player.openMenu(ENDER_POUCH_FACTORY);
         });
 
         CHANNEL.registerServerbound(DisplacementTomeScreenHandler.ActionPacket.class, (message, access) -> {
-            if (!(access.player().currentScreenHandler instanceof DisplacementTomeScreenHandler handler)) return;
+            if (!(access.player().containerMenu instanceof DisplacementTomeScreenHandler handler)
+                    || !handler.stillValid(access.player())) return;
             final var action = message.action();
 
             switch (action) {
@@ -61,44 +63,49 @@ public class ThingsNetwork {
         });
 
         CHANNEL.registerClientbound(DisplacementTomeScreenHandler.UpdateClientPacket.class, (message, access) -> {
-            if (!(access.runtime().currentScreen instanceof final DisplacementTomeScreen tomeScreen)) return;
-            tomeScreen.getScreenHandler().setBook(message.tome());
-            tomeScreen.clearAndInit();
+            if (!(access.runtime().screen instanceof final DisplacementTomeScreen tomeScreen)) return;
+            tomeScreen.getMenu().setBook(message.tome());
+            tomeScreen.refresh();
         });
 
         CHANNEL.registerServerbound(PlaceItemPacket.class, (message, access) -> {
             final var target = message.target();
-            final var pos = target.getBlockPos().offset(target.getSide());
+            final var pos = target.getBlockPos().relative(target.getDirection());
 
-            final var world = access.player().getWorld();
-            if (!world.getBlockState(pos).isAir()) return;
-            if (!world.canSetBlock(pos)) {
+            final var world = access.player().serverLevel();
+            if (!access.player().canInteractWithBlock(target.getBlockPos(), 0)
+                    || !world.hasChunkAt(pos) || !world.hasChunkAt(target.getBlockPos())
+                    || !world.getBlockState(pos).isAir()) return;
+            if (!world.isInWorldBounds(pos)) {
                 LOGGER.warn("Received illegal place item packet");
                 return;
             }
 
-            final var stack = access.player().getStackInHand(Hand.MAIN_HAND);
+            final var stack = access.player().getItemInHand(InteractionHand.MAIN_HAND);
             if (stack.isEmpty()) return;
 
-            if (!world.getBlockState(target.getBlockPos()).isSideSolidFullSquare(world, target.getBlockPos(), target.getSide())) return;
+            if (!world.getBlockState(target.getBlockPos()).isFaceSturdy(world, target.getBlockPos(), target.getDirection())) return;
 
-            world.setBlockState(pos, ThingsBlocks.PLACED_ITEM.getDefaultState().with(Properties.FACING, target.getSide().getOpposite()));
-            ((PlacedItemBlockEntity) world.getBlockEntity(pos)).setItem(ItemOps.singleCopy(stack));
-            stack.decrement(1);
+            if (world.setBlockAndUpdate(pos, ThingsBlocks.PLACED_ITEM.defaultBlockState()
+                    .setValue(BlockStateProperties.FACING, target.getDirection().getOpposite()))
+                    && world.getBlockEntity(pos) instanceof PlacedItemBlockEntity placed) {
+                placed.setItem(ItemOps.singleCopy(stack));
+                if (!access.player().getAbilities().instabuild) stack.shrink(1);
+            }
         });
 
         CHANNEL.registerServerbound(ToggleSocksJumpBoostPacket.class, (message, access) -> {
             var player = access.player();
-            var capability = player.accessoriesCapability();
+            var capability = AccessoriesCapability.get(player);
             if (capability == null || !capability.isEquipped(ThingsItems.SOCKS)) return;
 
             var socks = capability.getEquipped(ThingsItems.SOCKS).get(0).stack();
-            if (!socks.contains(SocksItem.JUMPY_AND_ENABLED)) return;
+            if (!socks.has(SocksItem.JUMPY_AND_ENABLED)) return;
 
             socks.set(SocksItem.JUMPY_AND_ENABLED, !socks.get(SocksItem.JUMPY_AND_ENABLED));
 
-            WorldOps.playSound(player.getWorld(), player.getPos(), SoundEvents.UI_TOAST_IN, SoundCategory.PLAYERS, 1, 2);
-            Things.TOGGLE_JUMP_BOOST_PARTICLES.spawn(player.getWorld(), player.getPos());
+            WorldOps.playSound(player.serverLevel(), player.position(), SoundEvents.UI_TOAST_IN, SoundSource.PLAYERS, 1, 2);
+            Things.TOGGLE_JUMP_BOOST_PARTICLES.spawn(player.serverLevel(), player.position());
         });
 
         CHANNEL.registerServerbound(AgglomerationItem.ScrollHandStackTrinket.class, AgglomerationItem.ScrollHandStackTrinket::scrollItemStack);

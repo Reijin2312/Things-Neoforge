@@ -1,0 +1,18 @@
+{
+  "name": "Arm Extender",
+  "category": "things:trinkets",
+  "icon": "things:arm_extender",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Given that punching foes and rock is apparently one of the most exercised activities in a game of Minecraft, $(6)having extended reach$() would no doubt ease one's everyday life. Almost like it was purpose-made, the $(d)Arm Extender$() exists to fulfill that job. More-or-less equivalent to strapping a *really heavy piston* to the end of your arm, it $(6)extends your reach by two blocks$()."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:arm_extender"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:arm_extender": 0
+  }
+}

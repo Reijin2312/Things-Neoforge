@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.glisco.things.mixin",
-  "compatibilityLevel": "JAVA_8",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractBlockStateMixin",
     "AnvilScreenHandlerMixin",
@@ -22,14 +22,14 @@
     "access.ContainerLockAccessor",
     "access.ForgingScreenHandlerAccessor",
     "access.ItemAccessor",
-    "access.LockableContainerBlockEntityAccessor",
-    "TooltipComponentMixin"
+    "access.LockableContainerBlockEntityAccessor"
   ],
   "client": [
     "client.MouseMixin",
     "client.access.CreativeSlotAccessor",
     "client.access.HandledScreenAccessor",
-    "client.access.ScreenAccessor"
+    "client.access.ScreenAccessor",
+    "TooltipComponentMixin"
   ],
   "injectors": {
     "defaultRequire": 1

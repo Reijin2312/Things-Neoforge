@@ -1,89 +1,86 @@
 plugins {
-    id 'fabric-loom' version '1.7-SNAPSHOT'
-    id 'maven-publish'
+    id 'java'
+    id 'net.neoforged.moddev' version "${moddev_version}"
 }
 
-version = "${project.mod_version}+${project.minecraft_base_version}"
-group = project.maven_group
+group = 'com.glisco'
+version = mod_version
+base.archivesName = 'things-neoforge'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
-    maven { url "https://maven.shedaniel.me/" }
-
-    maven { url "https://maven.wispforest.io/releases/" }
-
-    maven { url "https://maven.terraformersmc.com/" }
-
-    maven { url "https://maven.ladysnake.org/releases" }
-
+    mavenCentral()
     maven {
-        url 'https://api.modrinth.com/maven'
-        content {
-            includeGroup "maven.modrinth"
-        }
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
     }
+    maven { url = 'https://maven.shedaniel.me/' }
+}
 
-    maven {
-        url "https://maven.jamieswhiteshirt.com/libs-release"
-        content {
-            includeGroup "com.jamieswhiteshirt"
-        }
-    }
-
-//    mavenLocal()
+configurations {
+    bundledApis
 }
 
 dependencies {
-    //to change the versions see the gradle.properties file
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-    // Fabric API. This is technically optional, but you probably want it anyway.
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-
-    modImplementation "io.wispforest:accessories-fabric:${project.accessories_version}"
-
-//    modImplementation "dev.emi:trinkets:${project.trinkets_version}"
-//
-    modImplementation "dev.onyxstudios.cardinal-components-api:cardinal-components-base:${project.cca_version}"
-    modImplementation "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:${project.cca_version}"
-
-    modImplementation "io.wispforest:lavender:${project.lavender_version}"
-
-    modCompileOnly "me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}"
-    modLocalRuntime "me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}"
-
-    modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
-
-    modImplementation annotationProcessor("io.wispforest:owo-lib:${project.owo_version}")
-    include "io.wispforest:owo-sentinel:${project.owo_version}"
+    // The platform libraries package their API modules as nested jars.
+    for (def library : [
+        'maven.modrinth:owo-lib:wbdHEItB',
+        'maven.modrinth:accessories:dy9BbDEy'
+    ]) {
+        implementation library
+        bundledApis library
+    }
+    implementation 'maven.modrinth:patchouli:BIogJv2D'
+    compileOnly 'maven.modrinth:rei:b8gfS9Je'
+    compileOnly 'maven.modrinth:architectury-api:xGfBrBzj'
+    compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
+    annotationProcessor 'maven.modrinth:owo-lib:wbdHEItB'
+    annotationProcessor 'blue.endless:jankson:1.2.2'
 }
 
-base {
-    archivesName = project.archives_base_name
+def extractBundledApis = tasks.register('extractBundledApis', Sync) {
+    from({ configurations.bundledApis.collect { zipTree(it) } }) {
+        include 'META-INF/jars/*.jar'
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into layout.buildDirectory.dir('bundled-apis')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
-processResources {
-    inputs.property "version", project.version
+dependencies {
+    compileOnly files(fileTree(extractBundledApis.map { it.destinationDir }) { include '*.jar' }).builtBy(extractBundledApis)
+}
 
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version
+sourceSets {
+    gametest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += output + compileClasspath + main.runtimeClasspath
     }
 }
 
-tasks.withType(JavaCompile).configureEach {
-    it.options.release = 21
-}
-
-java {
-    withSourcesJar()
-
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
-}
-
-jar {
-    from("LICENSE") {
-        rename { "${it}_${base.archivesName.get()}" }
+neoForge {
+    version = neoforge_version
+    runs {
+        client { client() }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('build/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'things'
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            if (providers.gradleProperty('smokeRunDir').isPresent()) {
+                gameDirectory = file(providers.gradleProperty('smokeRunDir').get())
+            }
+        }
+    }
+    mods {
+        things {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
     }
 }
+tasks.named('jar') { from('LICENSE') }

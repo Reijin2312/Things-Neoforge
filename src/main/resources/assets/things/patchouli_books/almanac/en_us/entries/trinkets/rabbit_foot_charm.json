@@ -1,0 +1,18 @@
+{
+  "name": "Rabbit Foot Charm",
+  "category": "things:trinkets",
+  "icon": "things:rabbit_foot_charm",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Although the average rabbit foot pendant is supposed to bring good luck, sprinkling some $(d)Gleaming Powder$() onto one has a different effect. By stimulating the ingredients usually used in potion-making, the $(d)Rabbit's Foot$() is coaxed into providing the user with permanent $(6)Jump Boost II$()."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:rabbit_foot_charm"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:rabbit_foot_charm": 0
+  }
+}

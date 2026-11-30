@@ -2,80 +2,74 @@ package com.glisco.things;
 
 import com.glisco.things.blocks.ThingsBlocks;
 import com.glisco.things.items.ThingsItems;
+import com.glisco.things.items.trinkets.SocksItem;
+import com.glisco.things.items.generic.ItemMagnetItem;
+import com.glisco.things.items.generic.DisplacementTomeItem;
+import com.glisco.things.items.generic.ContainerKeyItem;
 import com.glisco.things.items.trinkets.AgglomerationItem;
 import com.glisco.things.misc.*;
-import com.glisco.things.misc.ThingsConfig;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.serialization.MapCodec;
 import io.wispforest.owo.Owo;
-import io.wispforest.owo.itemgroup.Icon;
-import io.wispforest.owo.itemgroup.OwoItemGroup;
 import io.wispforest.owo.particles.ClientParticles;
 import io.wispforest.owo.particles.systems.ParticleSystem;
 import io.wispforest.owo.particles.systems.ParticleSystemController;
-import io.wispforest.owo.registration.reflect.FieldRegistrationHandler;
 import io.wispforest.owo.util.Maldenhagen;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
-import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;
-import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
-import net.minecraft.advancement.criterion.Criteria;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.*;
-import net.minecraft.registry.tag.BiomeTags;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.resource.featuretoggle.FeatureFlags;
-import net.minecraft.screen.ScreenHandlerType;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.gen.GenerationStep;
-import net.minecraft.world.gen.feature.PlacedFeature;
-import org.apache.commons.lang3.mutable.MutableObject;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 import org.jetbrains.annotations.Nullable;
-import org.ladysnake.cca.api.v3.component.ComponentKey;
-import org.ladysnake.cca.api.v3.component.ComponentRegistry;
-import org.ladysnake.cca.api.v3.entity.EntityComponentFactoryRegistry;
-import org.ladysnake.cca.api.v3.entity.EntityComponentInitializer;
-import org.ladysnake.cca.api.v3.entity.RespawnCopyStrategy;
 
 import java.util.Set;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import com.glisco.things.items.generic.WucketFluidHandler;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import java.util.function.Supplier;
 import java.util.function.Predicate;
 
-import static net.minecraft.server.command.CommandManager.argument;
-import static net.minecraft.server.command.CommandManager.literal;
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
 
-public class Things implements ModInitializer, EntityComponentInitializer {
-
+@Mod(Things.MOD_ID)
+public final class Things {
     public static final String MOD_ID = "things";
-
     public static final ThingsConfig CONFIG = ThingsConfig.createAndLoad();
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, MOD_ID);
+    public static final Supplier<AttachmentType<SockDataComponent>> SOCK_DATA = ATTACHMENTS.register(
+            "sock_data", () -> AttachmentType.serializable(holder -> new SockDataComponent((Player) holder)).build());
 
-    public static final OwoItemGroup THINGS_GROUP = OwoItemGroup.builder(Identifier.of("things", "things"), () -> Icon.of(ThingsItems.BATER_WUCKET)).build();
-    public static final RegistryKey<Enchantment> RETRIBUTION = RegistryKey.of(RegistryKeys.ENCHANTMENT, id("retribution"));
-    public static final StatusEffect MOMENTUM = new MomentumStatusEffect();
-
+    public static final ResourceKey<Enchantment> RETRIBUTION = ResourceKey.create(Registries.ENCHANTMENT, id("retribution"));
+    public static final MobEffect MOMENTUM = new MomentumStatusEffect();
     public static final AnAmazinglyExpensiveMistakeCriterion AN_AMAZINGLY_EXPENSIVE_MISTAKE_CRITERION = new AnAmazinglyExpensiveMistakeCriterion();
+    public static final MenuType<DisplacementTomeScreenHandler> DISPLACEMENT_TOME_SCREEN_HANDLER =
+            new MenuType<>(DisplacementTomeScreenHandler::new, FeatureFlags.DEFAULT_FLAGS);
 
-    public static final ComponentKey<SockDataComponent> SOCK_DATA = ComponentRegistry.getOrCreate(id("sock_data"), SockDataComponent.class);
-
-    public static final ScreenHandlerType<DisplacementTomeScreenHandler> DISPLACEMENT_TOME_SCREEN_HANDLER = new ScreenHandlerType<>(DisplacementTomeScreenHandler::new, FeatureFlags.DEFAULT_ENABLED_FEATURES);
-
-    private static final RegistryKey<PlacedFeature> GLEAMING_ORE = RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("ore_gleaming"));
-
-    public static final TagKey<Item> HARDENING_CATALYST_BLACKLIST = TagKey.of(RegistryKeys.ITEM, id("hardening_catalyst_blacklist"));
-    public static final TagKey<Item> AGGLOMERATION_BLACKLIST = TagKey.of(RegistryKeys.ITEM, id("agglomeration_blacklist"));
-    public static final TagKey<Item> DISPLACEMENT_TOME_FUELS = TagKey.of(RegistryKeys.ITEM, id("displacement_tome_fuels"));
-    public static final TagKey<Item> ENCHANTABLE_WITH_RETRIBUTION = TagKey.of(RegistryKeys.ITEM, id("enchantable/retribution"));
-
-    private static final Set<Item> BROKEN_WATCH_RECIPE = ImmutableSet.of(Items.LEATHER, Items.CLOCK, ThingsItems.GLEAMING_COMPOUND);
+    public static final TagKey<Item> HARDENING_CATALYST_BLACKLIST = TagKey.create(Registries.ITEM, id("hardening_catalyst_blacklist"));
+    public static final TagKey<Item> AGGLOMERATION_BLACKLIST = TagKey.create(Registries.ITEM, id("agglomeration_blacklist"));
+    public static final TagKey<Item> DISPLACEMENT_TOME_FUELS = TagKey.create(Registries.ITEM, id("displacement_tome_fuels"));
+    public static final TagKey<Item> ENCHANTABLE_WITH_RETRIBUTION = TagKey.create(Registries.ITEM, id("enchantable/retribution"));
 
     private static final ParticleSystemController CONTROLLER = new ParticleSystemController(id("particles"));
     public static final ParticleSystem<Void> TOGGLE_JUMP_BOOST_PARTICLES = CONTROLLER.register(Void.class, (world, pos, data) -> {
@@ -83,84 +77,92 @@ public class Things implements ModInitializer, EntityComponentInitializer {
         ClientParticles.spawnPrecise(ParticleTypes.WAX_OFF, world, pos.add(0, 1, 0), 1, 2, 1);
     });
 
-    @Override
-    public void onInitialize() {
-        FieldRegistrationHandler.register(ThingsItems.class, MOD_ID, false);
-        FieldRegistrationHandler.register(ThingsBlocks.class, MOD_ID, false);
-
-//        Registry.register(Registries.ENCHANTMENT, id("retribution"), RETRIBUTION);
-
-        if (CONFIG.generateGleamingOre()) {
-            BiomeModifications.addFeature(overworldSelector(), GenerationStep.Feature.UNDERGROUND_ORES, GLEAMING_ORE);
-            Maldenhagen.injectCopium(ThingsBlocks.GLEAMING_ORE);
-        }
-
-        Registry.register(Registries.RECIPE_TYPE, id("sock_upgrade_crafting"), SockUpgradeRecipe.Type.INSTANCE);
-        Registry.register(Registries.RECIPE_SERIALIZER, id("sock_upgrade_crafting"), SockUpgradeRecipe.Serializer.INSTANCE);
-
-        Registry.register(Registries.RECIPE_TYPE, id("jumpy_sock_crafting"), JumpySocksRecipe.Type.INSTANCE);
-        Registry.register(Registries.RECIPE_SERIALIZER, id("jumpy_sock_crafting"), JumpySocksRecipe.Serializer.INSTANCE);
-
-        Registry.register(Registries.RECIPE_SERIALIZER, id("agglomerate"), AgglomerateRecipe.Serializer.INSTANCE);
-
-        Registry.register(Registries.STATUS_EFFECT, id("momentum"), MOMENTUM);
-
-        Registry.register(Registries.SCREEN_HANDLER, id("displacement_tome"), DISPLACEMENT_TOME_SCREEN_HANDLER);
-
-        Criteria.register("things:an_amazingly_expensive_mistake", AN_AMAZINGLY_EXPENSIVE_MISTAKE_CRITERION);
-
-        Registry.register(Registries.DATA_COMPONENT_TYPE, Things.id("agglomeration_selected_stack"), AgglomerationItem.SelectedStackComponent.COMPONENT_TYPE);
-
-        ThingsNetwork.init();
-        THINGS_GROUP.initialize();
-
-        var type = new MutableObject<ResourceConditionType<?>>();
-        var codec = MapCodec.unit(() -> new ResourceCondition() {
-            @Override
-            public ResourceConditionType<?> getType() {
-                return type.getValue();
-            }
-
-            @Override
-            public boolean test(@Nullable RegistryWrapper.WrapperLookup registryLookup) {
-                return CONFIG.enableAgglomeration();
-            }
-        });
-
-        type.setValue(ResourceConditionType.create(Things.id("agglomeration_enabled"), codec));
-        ResourceConditions.register(type.getValue());
-
+    public Things(IEventBus bus) {
+        ATTACHMENTS.register(bus);
+        bus.addListener(this::register);
+        bus.addListener(this::setup);
+        bus.addListener(this::registerCapabilities);
         if (Owo.DEBUG) {
-            CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
-                dispatcher.register(literal("things:set_walk_speed_modifier")
-                        .then(argument("speed", FloatArgumentType.floatArg()).executes(context -> {
-                            float speed = FloatArgumentType.getFloat(context, "speed");
-                            SOCK_DATA.get(context.getSource().getPlayer()).setModifier(speed);
-                            return 0;
-                        })));
-            });
+            NeoForge.EVENT_BUS.addListener(this::registerDebugCommands);
         }
+        ThingsNetwork.init();
     }
 
-    public static Predicate<BiomeSelectionContext> overworldSelector() {
-        return context -> context.getBiomeRegistryEntry().isIn(BiomeTags.IS_OVERWORLD);
+    private void register(RegisterEvent event) {
+        event.register(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS,
+                helper -> helper.register(id("gleaming_ore"), GleamingOreModifier.CODEC));
+        event.register(NeoForgeRegistries.Keys.CONDITION_CODECS,
+                helper -> helper.register(id("agglomeration_enabled"), AgglomerationCondition.CODEC));
+        event.register(Registries.BLOCK, helper -> ThingsBlocks.entries().forEach((name, block) -> helper.register(id(name), block)));
+        event.register(Registries.ITEM, helper -> {
+            ThingsItems.entries().forEach((name, item) -> helper.register(id(name), item));
+            ThingsBlocks.blockItems().forEach((name, item) -> helper.register(id(name), item));
+        });
+        event.register(Registries.BLOCK_ENTITY_TYPE, helper -> helper.register(id("placed_item"), ThingsBlocks.PLACED_ITEM_BLOCK_ENTITY));
+        event.register(Registries.CREATIVE_MODE_TAB, helper -> helper.register(id("things"), CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.things.things"))
+                .icon(() -> ThingsItems.BATER_WUCKET.getDefaultInstance())
+                .displayItems((parameters, output) -> {
+                    ThingsItems.entries().values().forEach(output::accept);
+                    ThingsBlocks.blockItems().values().forEach(output::accept);
+                }).build()));
+        event.register(Registries.RECIPE_TYPE, helper -> {
+            helper.register(id("sock_upgrade_crafting"), SockUpgradeRecipe.Type.INSTANCE);
+            helper.register(id("jumpy_sock_crafting"), JumpySocksRecipe.Type.INSTANCE);
+        });
+        event.register(Registries.RECIPE_SERIALIZER, helper -> {
+            helper.register(id("sock_upgrade_crafting"), SockUpgradeRecipe.Serializer.INSTANCE);
+            helper.register(id("jumpy_sock_crafting"), JumpySocksRecipe.Serializer.INSTANCE);
+            helper.register(id("agglomerate"), AgglomerateRecipe.Serializer.INSTANCE);
+        });
+        event.register(Registries.MOB_EFFECT, helper -> helper.register(id("momentum"), MOMENTUM));
+        event.register(Registries.MENU, helper -> helper.register(id("displacement_tome"), DISPLACEMENT_TOME_SCREEN_HANDLER));
+        event.register(Registries.TRIGGER_TYPE, helper -> helper.register(id("an_amazingly_expensive_mistake"), AN_AMAZINGLY_EXPENSIVE_MISTAKE_CRITERION));
+        event.register(Registries.DATA_COMPONENT_TYPE, helper -> {
+            helper.register(id("agglomeration_selected_stack"), AgglomerationItem.SelectedStackComponent.COMPONENT_TYPE);
+            helper.register(id("container_key_lock"), ContainerKeyItem.LOCK);
+            helper.register(id("displacement_tome_fuel"), DisplacementTomeItem.FUEL);
+            helper.register(id("displacement_tome_targets"), DisplacementTomeItem.TARGETS);
+            helper.register(id("item_magnet_charge"), ItemMagnetItem.CHARGE);
+            helper.register(id("jumpy_and_enabled"), SocksItem.JUMPY_AND_ENABLED);
+            helper.register(id("socks_speed"), SocksItem.SPEED);
+        });
+    }
+
+    private void setup(FMLCommonSetupEvent event) {
+        event.enqueueWork(ThingsItems::setup);
+    }
+
+    private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerItem(Capabilities.FluidHandler.ITEM,
+                (stack, context) -> new WucketFluidHandler(stack, true), ThingsItems.BATER_WUCKET);
+        event.registerItem(Capabilities.FluidHandler.ITEM,
+                (stack, context) -> new WucketFluidHandler(stack, false), ThingsItems.BEMPTY_UCKET);
+    }
+
+    private void registerDebugCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(literal("things:set_walk_speed_modifier")
+                .then(argument("speed", FloatArgumentType.floatArg()).executes(context -> {
+                    sockData(context.getSource().getPlayerOrException())
+                            .setModifier(FloatArgumentType.getFloat(context, "speed"));
+                    return 0;
+                })));
+    }
+
+    public static SockDataComponent sockData(Player player) {
+        return player.getData(SOCK_DATA);
     }
 
     public static Set<Item> brokenWatchRecipe() {
-        return BROKEN_WATCH_RECIPE;
+        return Set.of(Items.LEATHER, Items.CLOCK, ThingsItems.GLEAMING_COMPOUND);
     }
 
     public static @Nullable Item recallPotionIngredient() {
         if (!CONFIG.enableRecallPotionRecipe()) return null;
-        return Registries.ITEM.getOrEmpty(CONFIG.recallPotionIngredient()).orElse(null);
+        return BuiltInRegistries.ITEM.getOptional(CONFIG.recallPotionIngredient()).orElse(null);
     }
 
-    public static Identifier id(String path) {
-        return Identifier.of(MOD_ID, path);
-    }
-
-    @Override
-    public void registerEntityComponentFactories(EntityComponentFactoryRegistry registry) {
-        registry.registerForPlayers(SOCK_DATA, SockDataComponent::new, RespawnCopyStrategy.NEVER_COPY);
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 }

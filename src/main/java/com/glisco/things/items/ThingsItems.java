@@ -6,29 +6,24 @@ import com.glisco.things.items.trinkets.*;
 import com.glisco.things.mixin.access.ItemAccessor;
 import io.wispforest.accessories.Accessories;
 import io.wispforest.accessories.api.AccessoriesAPI;
-import io.wispforest.lavender.book.LavenderBookItem;
 import io.wispforest.owo.itemgroup.OwoItemSettings;
 import io.wispforest.owo.ops.TextOps;
-import io.wispforest.owo.registration.annotations.IterationIgnored;
-import io.wispforest.owo.registration.reflect.ItemRegistryContainer;
 import io.wispforest.owo.util.TagInjector;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.registry.Registries;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Rarity;
-
 import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
 
 @SuppressWarnings("unused")
-public class ThingsItems implements ItemRegistryContainer {
+public class ThingsItems {
 
-    @IterationIgnored
-    public static final Item THINGS_ALMANAC = LavenderBookItem.registerForBook(Things.id("almanac"), Things.id("things_almanac"), new OwoItemSettings().group(Things.THINGS_GROUP).maxCount(1));
+    public static final Item THINGS_ALMANAC = new AlmanacItem(new Item.Properties().stacksTo(1));
 
     public static final Item RECALL_POTION = new RecallPotionItem();
     public static final Item CONTAINER_KEY = new ContainerKeyItem();
@@ -39,7 +34,7 @@ public class ThingsItems implements ItemRegistryContainer {
     public static final Item MOSS_NECKLACE = new MossNecklaceItem();
     public static final Item PLACEBO = new PlaceboItem();
     public static final Item DISPLACEMENT_TOME = new DisplacementTomeItem();
-    public static final Item DISPLACEMENT_PAGE = new Item(new OwoItemSettings().group(Things.THINGS_GROUP).maxCount(8));
+    public static final Item DISPLACEMENT_PAGE = new Item(new OwoItemSettings().maxCount(8));
     public static final Item MINING_GLOVES = new MiningGlovesItem();
     public static final Item RIOT_GAUNTLET = new RiotGauntletItem();
     public static final Item INFERNAL_SCEPTER = new InfernalScepterItem();
@@ -60,11 +55,43 @@ public class ThingsItems implements ItemRegistryContainer {
     public static final Item GLEAMING_POWDER = new GleamingItem();
     public static final Item GLEAMING_COMPOUND = new GleamingItem();
 
-    @Override
-    public void afterFieldProcessing() {
+    public static java.util.Map<String, Item> entries() {
+        var items = new java.util.LinkedHashMap<String, Item>();
+        items.put("things_almanac", THINGS_ALMANAC);
+        items.put("recall_potion", RECALL_POTION);
+        items.put("container_key", CONTAINER_KEY);
+        items.put("bater_wucket", BATER_WUCKET);
+        items.put("bempty_ucket", BEMPTY_UCKET);
+        items.put("ender_pouch", ENDER_POUCH);
+        items.put("monocle", MONOCLE);
+        items.put("moss_necklace", MOSS_NECKLACE);
+        items.put("placebo", PLACEBO);
+        items.put("displacement_tome", DISPLACEMENT_TOME);
+        items.put("displacement_page", DISPLACEMENT_PAGE);
+        items.put("mining_gloves", MINING_GLOVES);
+        items.put("riot_gauntlet", RIOT_GAUNTLET);
+        items.put("infernal_scepter", INFERNAL_SCEPTER);
+        items.put("hades_crystal", HADES_CRYSTAL);
+        items.put("enchanted_wax_gland", ENCHANTED_WAX_GLAND);
+        items.put("item_magnet", ITEM_MAGNET);
+        items.put("rabbit_foot_charm", RABBIT_FOOT_CHARM);
+        items.put("luck_of_the_irish", LUCK_OF_THE_IRISH);
+        items.put("hardening_catalyst", HARDENING_CATALYST);
+        items.put("socks", SOCKS);
+        items.put("arm_extender", ARM_EXTENDER);
+        items.put("shock_absorber", SHOCK_ABSORBER);
+        items.put("broken_watch", BROKEN_WATCH);
+        items.put("empty_agglomeration", EMPTY_AGGLOMERATION);
+        items.put("agglomeration", AGGLOMERATION);
+        items.put("gleaming_powder", GLEAMING_POWDER);
+        items.put("gleaming_compound", GLEAMING_COMPOUND);
+        return items;
+    }
+
+    public static void setup() {
         if (Things.CONFIG.appleTrinket()) {
             AccessoriesAPI.registerAccessory(Items.APPLE, new AppleTrinket());
-            TagInjector.inject(Registries.ITEM, Identifier.of(Accessories.MODID, "face"), Items.APPLE);
+            TagInjector.inject(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Accessories.MODID, "face"), Items.APPLE);
         }
 
         BaterWucketItem.registerCauldronBehavior();
@@ -75,29 +102,29 @@ public class ThingsItems implements ItemRegistryContainer {
 
     private static final class GleamingItem extends Item {
         public GleamingItem() {
-            super(new OwoItemSettings().group(Things.THINGS_GROUP).rarity(Rarity.UNCOMMON));
+            super(new OwoItemSettings().rarity(Rarity.UNCOMMON));
         }
 
         @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(TextOps.translateWithColor("text.things.crafting_component", TextOps.color(Formatting.GRAY)));
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
+            tooltip.add(TextOps.translateWithColor("text.things.crafting_component", TextOps.color(ChatFormatting.GRAY)));
         }
     }
 
     private static final class HardeningCatalystItem extends ItemWithExtendableTooltip {
         public HardeningCatalystItem() {
-            super(new OwoItemSettings().group(Things.THINGS_GROUP).maxCount(1).rarity(Rarity.UNCOMMON).fireproof());
+            super(new OwoItemSettings().maxCount(1).rarity(Rarity.UNCOMMON).fireproof());
         }
 
         @Override
-        public boolean hasGlint(ItemStack stack) {
+        public boolean isFoil(ItemStack stack) {
             return true;
         }
     }
 
     private static final class EmptyAgglomerationItem extends ItemWithExtendableTooltip {
         public EmptyAgglomerationItem() {
-            super(new OwoItemSettings().group(Things.THINGS_GROUP).maxCount(1).rarity(Rarity.UNCOMMON));
+            super(new OwoItemSettings().maxCount(1).rarity(Rarity.UNCOMMON));
         }
     }
 }

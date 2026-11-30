@@ -3,54 +3,53 @@ package com.glisco.things.items.trinkets;
 import com.glisco.things.Things;
 import com.glisco.things.client.SimplePlayerTrinketRenderer;
 import com.glisco.things.items.TrinketItemWithOptionalTooltip;
+import com.mojang.blaze3d.vertex.PoseStack;
 import io.wispforest.accessories.api.client.AccessoryRenderer;
 import io.wispforest.accessories.api.slot.SlotReference;
 import io.wispforest.owo.itemgroup.OwoItemSettings;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.RotationAxis;
-import net.minecraft.world.LightType;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.LightLayer;
 
 public class MossNecklaceItem extends TrinketItemWithOptionalTooltip implements SimplePlayerTrinketRenderer {
 
     public MossNecklaceItem() {
-        super(new OwoItemSettings().maxCount(1).group(Things.THINGS_GROUP));
+        super(new OwoItemSettings().maxCount(1));
     }
 
     @Override
     public void tick(ItemStack stack, SlotReference reference) {
-        if (!(reference.entity() instanceof ServerPlayerEntity player)) return;
+        if (!(reference.entity() instanceof ServerPlayer player)) return;
 
-        int daytime = (int) player.getWorld().getTimeOfDay() % 24000;
-        if (player.getWorld().getLightLevel(LightType.BLOCK, player.getBlockPos()) > 7 ||
-                (player.getWorld().getLightLevel(LightType.SKY, player.getBlockPos()) > 7 && (daytime > 23500 || daytime < 12500))) {
+        int daytime = (int) player.level().getDayTime() % 24000;
+        if (player.level().getBrightness(LightLayer.BLOCK, player.blockPosition()) > 7 ||
+                (player.level().getBrightness(LightLayer.SKY, player.blockPosition()) > 7 && (daytime > 23500 || daytime < 12500))) {
 
-            if (player.getStatusEffect(StatusEffects.REGENERATION) != null
-                    && player.getStatusEffect(StatusEffects.REGENERATION).getDuration() > 10) return;
+            if (player.getEffect(MobEffects.REGENERATION) != null
+                    && player.getEffect(MobEffects.REGENERATION).getDuration() > 10) return;
 
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 610,
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 610,
                     Things.CONFIG.effectLevels.mossNecklaceRegen() - 1, true, false, true));
         }
     }
 
     @Override
     public void onUnequip(ItemStack stack, SlotReference reference) {
-        if (!(reference.entity() instanceof ServerPlayerEntity player)) return;
+        if (!(reference.entity() instanceof ServerPlayer player)) return;
 
-        if (player.hasStatusEffect(StatusEffects.REGENERATION))
-            player.removeStatusEffect(StatusEffects.REGENERATION);
+        if (player.hasEffect(MobEffects.REGENERATION))
+            player.removeEffect(MobEffects.REGENERATION);
     }
 
     @Override
-    @Environment(EnvType.CLIENT)
-    public <M extends LivingEntity> void align(ItemStack stack, SlotReference reference, BipedEntityModel<M> model, MatrixStack matrices) {
+    @OnlyIn(Dist.CLIENT)
+    public <M extends LivingEntity> void align(ItemStack stack, SlotReference reference, HumanoidModel<M> model, PoseStack matrices) {
         AccessoryRenderer.transformToModelPart(matrices, model.body, 0, 0.7, 1);
         matrices.scale(.5f, .5f, .5f);
         matrices.translate(0, 0, 0.025);

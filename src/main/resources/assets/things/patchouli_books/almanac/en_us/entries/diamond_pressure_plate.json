@@ -1,0 +1,18 @@
+{
+  "name": "Diamond Pressure Plate",
+  "category": "things:blocks",
+  "icon": "things:diamond_pressure_plate",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A Pressure Plate made of $(d)Diamonds$() is quite the unusual sight, but useful nonetheless. When constructed like this, it $(6)only reacts to players$(), making it finally a viable option for placing outside your front door."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:diamond_pressure_plate"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:diamond_pressure_plate": 0
+  }
+}

@@ -7,6 +7,6 @@ import io.wispforest.owo.itemgroup.OwoItemSettings;
 public class PlaceboItem extends TrinketItemWithOptionalTooltip {
 
     public PlaceboItem() {
-        super(new OwoItemSettings().maxCount(1).group(Things.THINGS_GROUP));
+        super(new OwoItemSettings().maxCount(1));
     }
 }

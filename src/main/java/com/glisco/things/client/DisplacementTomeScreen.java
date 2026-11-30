@@ -15,21 +15,20 @@ import io.wispforest.owo.ui.core.Component;
 import io.wispforest.owo.ui.core.CursorStyle;
 import io.wispforest.owo.ui.core.Positioning;
 import io.wispforest.owo.ui.util.UISounds;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
+import io.wispforest.owo.ui.core.ParentComponent;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 
 public class DisplacementTomeScreen extends BaseUIModelHandledScreen<FlowLayout, DisplacementTomeScreenHandler> {
 
-    private final PlayerInventory inventory;
+    private final Inventory inventory;
 
-    protected DisplacementTomeScreen(DisplacementTomeScreenHandler handler, PlayerInventory inventory, Text title) {
+    protected DisplacementTomeScreen(DisplacementTomeScreenHandler handler, Inventory inventory, net.minecraft.network.chat.Component title) {
 //        super(handler, inventory, title, FlowLayout.class, BaseUIModelScreen.DataSource.file("../src/main/resources/assets/things/owo_ui/displacement_tome.xml"));
         super(handler, inventory, title, FlowLayout.class, BaseUIModelScreen.DataSource.asset(Things.id("displacement_tome")));
         this.inventory = inventory;
@@ -44,27 +43,27 @@ public class DisplacementTomeScreen extends BaseUIModelHandledScreen<FlowLayout,
     @Override
     @SuppressWarnings("ConstantConditions")
     protected void build(FlowLayout rootComponent) {
-        var book = this.handler.getBook();
+        var book = this.menu.getBook();
         if (book == ItemStack.EMPTY) return;
 
         var buttonContainer = rootComponent.childById(FlowLayout.class, "button-container");
         var floatingAnchor = rootComponent.childById(FlowLayout.class, "floating-anchor");
 
-        rootComponent.childById(LabelComponent.class, "charge-label").text(Text.translatable("gui.things.displacement_tome.charges", book.get(DisplacementTomeItem.FUEL)));
+        rootComponent.childById(LabelComponent.class, "charge-label").text(net.minecraft.network.chat.Component.translatable("gui.things.displacement_tome.charges", book.get(DisplacementTomeItem.FUEL)));
 
         var targets = new HashSet<String>();
 
-        var newButton = rootComponent.childById(ButtonComponent.class, "new-button");
-        newButton.active = inventory.containsAny(Set.of(ThingsItems.DISPLACEMENT_PAGE)) && book.get(DisplacementTomeItem.TARGETS).size() < 8;
-        if (!newButton.active) newButton.tooltip(Text.translatable("gui.things.displacement_tome.no_pages"));
+        var newButton = widget(rootComponent, ButtonComponent.class, "new-button");
+        newButton.active = inventory.hasAnyOf(Set.of(ThingsItems.DISPLACEMENT_PAGE)) && book.get(DisplacementTomeItem.TARGETS).size() < 8;
+        if (!newButton.active) newButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(net.minecraft.network.chat.Component.translatable("gui.things.displacement_tome.no_pages")));
 
         newButton.onPress((ButtonComponent button) -> {
             var floating = this.model.expandTemplate(FlowLayout.class, "create-box", Map.of("text", ""));
-            var createButton = floating.childById(ButtonComponent.class, "create-button");
-            var createBox = floating.childById(TextFieldWidget.class, "text-field");
+            var createButton = widget(floating, ButtonComponent.class, "create-button");
+            var createBox = widget(floating, EditBox.class, "text-field");
 
-            createBox.setChangedListener(s -> createButton.active = !s.isBlank() && !targets.contains(s));
-            createButton.onPress(b -> this.handler.addPoint(createBox.getText()));
+            createBox.setResponder(s -> createButton.active = !s.isBlank() && !targets.contains(s));
+            createButton.onPress(b -> this.menu.addPoint(createBox.getValue()));
 
             this.clearAnchor(floatingAnchor);
 
@@ -82,7 +81,7 @@ public class DisplacementTomeScreen extends BaseUIModelHandledScreen<FlowLayout,
             targets.add(target);
 
             var teleportComponent = this.model.expandTemplate(FlowLayout.class, "teleport-button", Map.of());
-            var teleportButton = teleportComponent.childById(ButtonComponent.class, "teleport-button");
+            var teleportButton = widget(teleportComponent, ButtonComponent.class, "teleport-button");
             var editLabel = teleportComponent.childById(LabelComponent.class, "edit-label");
 
             teleportButton.setMessage(TextOps.withColor(target, 0x0096FF));
@@ -98,28 +97,28 @@ public class DisplacementTomeScreen extends BaseUIModelHandledScreen<FlowLayout,
             editLabel.mouseDown().subscribe((mouseX, mouseY, button) -> {
                 UISounds.playInteractionSound();
 
-                if (floatingAnchor.children().size() != 0 && floatingAnchor.positioning().get().y == teleportButton.y()) {
+                if (floatingAnchor.children().size() != 0 && floatingAnchor.positioning().get().y == teleportButton.getY()) {
                     this.clearAnchor(floatingAnchor);
                     return true;
                 }
 
                 var floating = this.model.expandTemplate(FlowLayout.class, "edit-box", Map.of("text", target));
-                var editBox = floating.childById(TextFieldWidget.class, "text-field");
+                var editBox = widget(floating, EditBox.class, "text-field");
 
-                var renameButton = floating.childById(ButtonComponent.class, "rename-button");
-                renameButton.onPress(b -> this.handler.renamePoint(target + ":" + editBox.getText()));
-                floating.childById(ButtonComponent.class, "delete-button").onPress(b -> this.handler.deletePoint(target));
+                var renameButton = widget(floating, ButtonComponent.class, "rename-button");
+                renameButton.onPress(b -> this.menu.renamePoint(target + ":" + editBox.getValue()));
+                widget(floating, ButtonComponent.class, "delete-button").onPress(b -> this.menu.deletePoint(target));
 
-                editBox.setChangedListener(s -> renameButton.active = !s.isBlank() && !targets.contains(s));
+                editBox.setResponder(s -> renameButton.active = !s.isBlank() && !targets.contains(s));
 
                 this.clearAnchor(floatingAnchor);
-                floatingAnchor.positioning(Positioning.absolute(teleportButton.x() + teleportButton.width() + 10, teleportButton.y()));
+                floatingAnchor.positioning(Positioning.absolute(teleportButton.getX() + teleportButton.getWidth() + 10, teleportButton.getY()));
                 floatingAnchor.child(floating);
 
                 return true;
             });
 
-            teleportButton.onPress((ButtonComponent button) -> this.handler.requestTeleport(target));
+            teleportButton.onPress((ButtonComponent button) -> this.menu.requestTeleport(target));
         }
 
     }
@@ -129,11 +128,14 @@ public class DisplacementTomeScreen extends BaseUIModelHandledScreen<FlowLayout,
         layout.removeChild(layout.children().get(0));
     }
 
-    @Override
-    public void clearAndInit() {
-        super.clearAndInit();
+    public void refresh() {
+        this.rebuildWidgets();
+    }
+
+    private static <T> T widget(ParentComponent root, Class<T> type, String id) {
+        return type.cast(root.childById(Component.class, id));
     }
 
     @Override
-    protected void drawForeground(DrawContext context, int mouseX, int mouseY) {}
+    protected void renderLabels(GuiGraphics context, int mouseX, int mouseY) {}
 }

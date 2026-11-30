@@ -12,16 +12,16 @@ import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.plugin.common.displays.brewing.DefaultBrewingDisplay;
 import me.shedaniel.rei.plugin.common.displays.crafting.DefaultCraftingDisplay;
-import net.minecraft.block.Blocks;
-import net.minecraft.component.type.PotionContentsComponent;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.potion.Potions;
-import net.minecraft.recipe.ShapelessRecipe;
-
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.level.block.Blocks;
 import java.util.List;
 import java.util.Optional;
 
+@me.shedaniel.rei.forge.REIPluginClient
 public class ThingsPlugin implements REIClientPlugin {
 
     public static final CategoryIdentifier<BrokenWatchDisplay> BROKEN_WATCH_CATEGORY = CategoryIdentifier.of(Things.id("broken_watch"));
@@ -35,8 +35,8 @@ public class ThingsPlugin implements REIClientPlugin {
     @Override
     @SuppressWarnings("UnstableApiUsage")
     public void registerDisplays(DisplayRegistry registry) {
-        final var awkwardPotion = PotionContentsComponent.createStack(Items.POTION, Potions.AWKWARD);
-        final var swiftnessPotion = PotionContentsComponent.createStack(Items.POTION, Potions.STRONG_SWIFTNESS);
+        final var awkwardPotion = PotionContents.createItemStack(Items.POTION, Potions.AWKWARD);
+        final var swiftnessPotion = PotionContents.createItemStack(Items.POTION, Potions.STRONG_SWIFTNESS);
 
         registry.add(new DefaultBrewingDisplay(EntryIngredients.of(awkwardPotion),
                 EntryIngredients.of(Items.ENDER_PEARL), EntryStacks.of(ThingsItems.RECALL_POTION)));

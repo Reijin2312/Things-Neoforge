@@ -1,0 +1,18 @@
+{
+  "name": "Bater Wucket",
+  "category": "things:items",
+  "icon": "things:bater_wucket",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Legends tell of an ancient sphere called Reddit, whose inhabitants were supposedly some of the strangest people ever seen. One day, the story goes, the idea of an inverse Water Bucket, dubbed the $(d)Bater Wucket$(), surfaced and struck terror in the minds of everyone forced to witness."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "<recipe;things:bater_wucket>$(br2)This cursed instrument would be constructed of pure water held together by god-knows-what and be able to dispense virtually infinite amounts of this purest of all substances.$(br2)*$(7).. what?$()*"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:bater_wucket": 0
+  }
+}

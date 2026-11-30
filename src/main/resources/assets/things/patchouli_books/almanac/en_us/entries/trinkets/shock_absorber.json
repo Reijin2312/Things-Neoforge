@@ -1,0 +1,18 @@
+{
+  "name": "Shock Absorber",
+  "category": "things:trinkets",
+  "icon": "things:shock_absorber",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Everyone knows the pain of smashing one's head into a wall or feet into the ground at terminal velocity. Conveniently, the $(d)Shock Absorber$() exists to lessen the impact. Being a stylish pair of shoes made mostly of $(d)Phantom Membrane$() and $(d)Wool$(), held together by some $(l:things:items/gleaming_materials)Gleaming Compound$(/l), it is capable of $(6)reducing both fall and kinetic damage by 75%$()."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:shock_absorber"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:shock_absorber": 0
+  }
+}

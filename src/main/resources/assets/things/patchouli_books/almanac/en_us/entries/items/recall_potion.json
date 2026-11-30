@@ -1,0 +1,14 @@
+{
+  "name": "Recall Potion",
+  "category": "things:items",
+  "icon": "things:recall_potion",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Quite possibly a concept as old as Minecraft itself, the $(d)Recall Potion$() allows the user to instantly return to their $(6)Spawnpoint$() by exploiting some subspace shenanigans, whose inner workings we're still unsure about. This magical brew can be attained by imbuing an $(d)Awkward Potion$() with the powers of an $(d)Ender Pearl$() in a $(6)Brewing Stand$()."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:recall_potion": 0
+  }
+}

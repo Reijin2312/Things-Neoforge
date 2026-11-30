@@ -1,0 +1,18 @@
+{
+  "name": "炼狱结晶",
+  "category": "things:trinkets",
+  "icon": "things:hades_crystal",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "将下界的不灭咒焰直接施加在$(d)璀璨合金$()上，就能锻造出$(d)炼狱结晶$()。在这个形态下，它懂得了如何吸收并中和热能，尽可能地保护使用者不被火焰灼烧。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:hades_crystal"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:hades_crystal": 0
+  }
+}

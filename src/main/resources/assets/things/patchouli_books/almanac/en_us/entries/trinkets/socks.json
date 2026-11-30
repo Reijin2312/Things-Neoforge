@@ -1,0 +1,18 @@
+{
+  "name": "Socks",
+  "category": "things:trinkets",
+  "icon": "things:socks",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Everybody knows that all the cool kids have socks. As such, it is of course possible to obtain a pair for oneself. Easily obtained using some $(d)Wool$() adorned with $(l:things:items/gleaming_materials)Gleaming Powder$(/l), they provide an instant $(6)speed boost$(). Should there be a need for even greater swiftness, the $(d)Socks$() may be upgraded in a Crafting Table with a $(6)Strong Potion of Swiftness$() and some $(l:things:items/gleaming_materials)Gleaming Powder$(/l)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "<recipe;things:socks>$(br2)Similarly, a $(d)Rabbit Foot Charm$() may be integrated, consuming one $(d)Gleaming Compound$(). This will bestow upon the wearer $(6)Jump Boost II$() as well as $(6)step-assist$(). Said $(d)Jump Boost$() may also be toggled by pressing $(k:key.things.toggle_socks_jump_boost)."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:socks": 0
+  }
+}

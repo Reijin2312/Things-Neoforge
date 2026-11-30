@@ -1,0 +1,11 @@
+{
+  "name": "杂七杂八的手册",
+  "category": "things:items",
+  "icon": "things:things_almanac",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "关于$(6)『杂七杂八的东西』$()的杂七杂八的手册"
+    }
+  ]
+}

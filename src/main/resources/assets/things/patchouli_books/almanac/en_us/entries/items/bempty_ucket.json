@@ -1,0 +1,18 @@
+{
+  "name": "Bempty Ucket",
+  "category": "things:items",
+  "icon": "things:bempty_ucket",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A rather more recent invention (yet surely of no less concern), the $(d)Bempty Ucket$() is a derivative of the $(l:things:items/bater_wucket)Bater Wucket$(/l).$(br2)<recipe;things:bempty_ucket>"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "In a surprising turn of events (ok yes, everybody saw this coming) it is capable of $(6)picking up infinite amounts$() of any fluid and voiding them. While certainly useful in a variety of situations, this power should be used responsibly - once a bucket of fluid has been taken in by the $(d)Bempty Ucket$(), there is $(6)no way to retrieve it$().$(br2)*$(7)... its getting absurd$()*"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:bempty_ucket": 0
+  }
+}

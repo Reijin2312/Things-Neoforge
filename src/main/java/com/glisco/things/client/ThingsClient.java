@@ -1,5 +1,6 @@
 package com.glisco.things.client;
 
+import io.wispforest.accessories.api.AccessoriesCapability;
 import com.glisco.things.Things;
 import com.glisco.things.ThingsNetwork;
 import com.glisco.things.blocks.ThingsBlocks;
@@ -15,49 +16,72 @@ import com.glisco.things.text.AgglomerationTooltipData;
 import io.wispforest.accessories.api.client.AccessoriesRendererRegistry;
 import io.wispforest.accessories.api.client.AccessoryRenderer;
 import io.wispforest.accessories.api.components.AccessoriesDataComponents;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
-import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.gui.screen.ingame.HandledScreens;
-import net.minecraft.client.item.ModelPredicateProviderRegistry;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import io.wispforest.owo.config.ui.ConfigScreen;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
-@Environment(EnvType.CLIENT)
-public class ThingsClient implements ClientModInitializer {
+@EventBusSubscriber(modid = Things.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+public final class ThingsClient {
 
     public static final String THINGS_CATEGORY = "category." + Things.MOD_ID + "." + Things.MOD_ID;
 
-    public static final KeyBinding PLACE_ITEM =
-            KeyBindingHelper.registerKeyBinding(new KeyBinding(keybindId("place_item"), GLFW.GLFW_KEY_J, THINGS_CATEGORY));
+    public static final KeyMapping PLACE_ITEM =
+            new KeyMapping(keybindId("place_item"), GLFW.GLFW_KEY_J, THINGS_CATEGORY);
 
-    public static final KeyBinding OPEN_ENDER_CHEST =
-            KeyBindingHelper.registerKeyBinding(new KeyBinding(keybindId("openenderchest"), GLFW.GLFW_KEY_G, THINGS_CATEGORY));
+    public static final KeyMapping OPEN_ENDER_CHEST =
+            new KeyMapping(keybindId("openenderchest"), GLFW.GLFW_KEY_G, THINGS_CATEGORY);
 
-    public static final KeyBinding TOGGLE_SOCKS_JUMP_BOOST =
-            KeyBindingHelper.registerKeyBinding(new KeyBinding(keybindId("toggle_socks_jump_boost"), GLFW.GLFW_KEY_CAPS_LOCK, THINGS_CATEGORY));
+    public static final KeyMapping TOGGLE_SOCKS_JUMP_BOOST =
+            new KeyMapping(keybindId("toggle_socks_jump_boost"), GLFW.GLFW_KEY_CAPS_LOCK, THINGS_CATEGORY);
 
-    @Override
-    public void onInitializeClient() {
-        BlockEntityRendererFactories.register(ThingsBlocks.PLACED_ITEM_BLOCK_ENTITY, PlacedItemBlockEntityRenderer::new);
+    @SubscribeEvent
+    public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
+        event.register(PLACE_ITEM);
+        event.register(OPEN_ENDER_CHEST);
+        event.register(TOGGLE_SOCKS_JUMP_BOOST);
+    }
 
-        HandledScreens.register(Things.DISPLACEMENT_TOME_SCREEN_HANDLER, DisplacementTomeScreen::new);
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ThingsBlocks.PLACED_ITEM_BLOCK_ENTITY, PlacedItemBlockEntityRenderer::new);
+    }
 
-        ModelPredicateProviderRegistry.register(ThingsItems.DISPLACEMENT_TOME, Identifier.of("pages"), new DisplacementTomeItem.PredicateProvider());
-        ModelPredicateProviderRegistry.register(ThingsItems.SOCKS, Identifier.of("jumpy"), (stack, world, entity, seed) -> stack.contains(SocksItem.JUMPY_AND_ENABLED) ? 1 : 0);
+    @SubscribeEvent
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(Things.DISPLACEMENT_TOME_SCREEN_HANDLER, DisplacementTomeScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void clientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(ThingsClient::initialize);
+    }
+
+    private static void initialize() {
+
+        ItemProperties.register(ThingsItems.DISPLACEMENT_TOME, ResourceLocation.withDefaultNamespace("pages"), new DisplacementTomeItem.PredicateProvider());
+        ItemProperties.register(ThingsItems.SOCKS, ResourceLocation.withDefaultNamespace("jumpy"), (stack, world, entity, seed) -> stack.has(SocksItem.JUMPY_AND_ENABLED) ? 1 : 0);
 
         AccessoriesRendererRegistry.registerRenderer(Items.APPLE, AppleTrinket.Renderer::new);
 
@@ -80,66 +104,72 @@ public class ThingsClient implements ClientModInitializer {
         AccessoriesRendererRegistry.registerNoRenderer(ThingsItems.BROKEN_WATCH);
         AccessoriesRendererRegistry.registerNoRenderer(ThingsItems.PLACEBO);
 
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (PLACE_ITEM.wasPressed()) {
-                if (!(client.crosshairTarget instanceof BlockHitResult blockResult)) break;
-                ThingsNetwork.CHANNEL.clientHandle().send(new ThingsNetwork.PlaceItemPacket(blockResult));
-            }
+        ModList.get().getModContainerById(Things.MOD_ID).orElseThrow()
+                .registerExtensionPoint(IConfigScreenFactory.class, (container, parent) -> ConfigScreen.create(Things.CONFIG, parent));
+        NeoForge.EVENT_BUS.addListener(ThingsClient::onTick);
+        NeoForge.EVENT_BUS.addListener(ThingsClient::onScroll);
+    }
 
-            while (OPEN_ENDER_CHEST.wasPressed()) {
-                var capability = client.player.accessoriesCapability();
+    @SubscribeEvent
+    public static void registerTooltips(RegisterClientTooltipComponentFactoriesEvent event) {
+        event.register(AgglomerationTooltipData.class, AgglomerationTooltipComponent::new);
+    }
 
-                if (capability == null || !capability.isEquipped(ThingsItems.ENDER_POUCH)) break;
-                ThingsNetwork.CHANNEL.clientHandle().send(new ThingsNetwork.OpenEnderChestPacket());
-            }
+    private static void onTick(ClientTickEvent.Post event) {
+        var client = Minecraft.getInstance();
+        if (client.player == null) return;
+        while (PLACE_ITEM.consumeClick()) {
+            if (!(client.hitResult instanceof BlockHitResult blockResult)) break;
+            ThingsNetwork.CHANNEL.clientHandle().send(new ThingsNetwork.PlaceItemPacket(blockResult));
+        }
 
-            while (TOGGLE_SOCKS_JUMP_BOOST.wasPressed()) {
-                var capability = client.player.accessoriesCapability();
+        while (OPEN_ENDER_CHEST.consumeClick()) {
+            var capability = AccessoriesCapability.get(client.player);
 
-                if (capability == null || !capability.isEquipped(ThingsItems.SOCKS)) break;
-                ThingsNetwork.CHANNEL.clientHandle().send(new ThingsNetwork.ToggleSocksJumpBoostPacket());
-            }
-        });
+            if (capability == null || !capability.isEquipped(ThingsItems.ENDER_POUCH)) break;
+            ThingsNetwork.CHANNEL.clientHandle().send(new ThingsNetwork.OpenEnderChestPacket());
+        }
 
-        // TODO agglomeration networking
-        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            if (!(screen instanceof HandledScreen) || !Things.CONFIG.enableAgglomerationInvScrollSelection()) return;
+        while (TOGGLE_SOCKS_JUMP_BOOST.consumeClick()) {
+            var capability = AccessoriesCapability.get(client.player);
 
-            ScreenMouseEvents.allowMouseScroll(screen).register((screen1, mouseX, mouseY, horizontalAmount, verticalAmount) -> {
-                var slot = ((HandledScreenAccessor) screen1).thing$getSlotAt(mouseX, mouseY);
+            if (capability == null || !capability.isEquipped(ThingsItems.SOCKS)) break;
+            ThingsNetwork.CHANNEL.clientHandle().send(new ThingsNetwork.ToggleSocksJumpBoostPacket());
+        }
+    }
 
-                if (slot == null) return true;
 
-                var slotStack = slot.getStack();
-                int slotId = slot.id;
+    private static void onScroll(ScreenEvent.MouseScrolled.Pre event) {
+        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)
+                || !Things.CONFIG.enableAgglomerationInvScrollSelection()) {
+            return;
+        }
 
-                //This is required due to Screen Handler Mismatch for hotbar items with a given Itemgroup open in Creative Mode
-                boolean fromPlayerInv = screen1 instanceof CreativeInventoryScreen && slot.inventory instanceof PlayerInventory && slot.getIndex() < 9;
+        var slot = ((HandledScreenAccessor) screen).thing$getSlotAt(event.getMouseX(), event.getMouseY());
+        if (slot == null) return;
 
-                if (slot instanceof CreativeSlotAccessor creativeSlot) {
-                    slotId = creativeSlot.things$getSlot().id;
-                }
+        var slotStack = slot.getItem();
+        if (!(slotStack.getItem() instanceof AgglomerationItem)
+                || !slotStack.has(AccessoriesDataComponents.NESTED_ACCESSORIES)) {
+            return;
+        }
 
-                if (slotStack.getItem() instanceof AgglomerationItem && slotStack.contains(AccessoriesDataComponents.NESTED_ACCESSORIES)) {
-                    ThingsNetwork.CHANNEL.clientHandle().send(new AgglomerationItem.ScrollStackFromSlotTrinket(fromPlayerInv, fromPlayerInv ? slot.getIndex() : slotId));
-
-                    return false;
-                }
-
-                return true;
-            });
-        });
-
-        TooltipComponentCallback.EVENT.register(data -> {
-            return data instanceof AgglomerationTooltipData agglomerationTooltipData ? new AgglomerationTooltipComponent(agglomerationTooltipData) : null;
-        });
+        int slotId = slot.index;
+        boolean fromPlayerInv = screen instanceof CreativeModeInventoryScreen
+                && slot.container instanceof Inventory && slot.getContainerSlot() < 9;
+        if (slot instanceof CreativeSlotAccessor creativeSlot) {
+            slotId = creativeSlot.things$getSlot().index;
+        }
+        ThingsNetwork.CHANNEL.clientHandle().send(new AgglomerationItem.ScrollStackFromSlotTrinket(
+                fromPlayerInv, fromPlayerInv ? slot.getContainerSlot() : slotId));
+        event.setCanceled(true);
     }
 
     private static String keybindId(String name) {
         return "key." + Things.MOD_ID + "." + name;
     }
 
-    private void registerRenderedTrinket(Item trinket) {
+    private static void registerRenderedTrinket(Item trinket) {
         AccessoriesRendererRegistry.registerRenderer(trinket, () -> (AccessoryRenderer) trinket);
     }
 }

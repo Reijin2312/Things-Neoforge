@@ -14,11 +14,10 @@ import me.shedaniel.rei.api.client.gui.widgets.Widgets;
 import me.shedaniel.rei.api.client.registry.display.DisplayCategory;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.util.EntryStacks;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.PistonBlock;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.Direction;
-
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import java.util.List;
 
 public class BrokenWatchCategory implements DisplayCategory<BrokenWatchDisplay> {
@@ -39,8 +38,8 @@ public class BrokenWatchCategory implements DisplayCategory<BrokenWatchDisplay> 
                         .gap(5))
                 .child(adapter.wrap(Widgets.createArrow(ReiUIAdapter.LAYOUT)))
                 .child(Containers.verticalFlow(Sizing.content(), Sizing.content())
-                        .child(Components.block(Blocks.PISTON.getDefaultState().with(PistonBlock.FACING, Direction.DOWN)).sizing(Sizing.fixed(32)))
-                        .child(Components.block(Blocks.SMOOTH_STONE.getDefaultState()).sizing(Sizing.fixed(32)))
+                        .child(Components.block(Blocks.PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.DOWN)).sizing(Sizing.fixed(32)))
+                        .child(Components.block(Blocks.SMOOTH_STONE.defaultBlockState()).sizing(Sizing.fixed(32)))
                         .gap(8))
                 .child(adapter.wrap(Widgets.createArrow(ReiUIAdapter.LAYOUT)))
                 .child(adapter.wrap(Widgets::createSlot, slot -> slot.entries(display.getOutputEntries().get(0))))
@@ -62,8 +61,8 @@ public class BrokenWatchCategory implements DisplayCategory<BrokenWatchDisplay> 
     }
 
     @Override
-    public Text getTitle() {
-        return Text.translatable("category.things.broken_watch");
+    public Component getTitle() {
+        return Component.translatable("category.things.broken_watch");
     }
 
     @Override
