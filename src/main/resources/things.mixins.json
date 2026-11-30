@@ -22,7 +22,6 @@
     "access.LockableContainerBlockEntityAccessor"
   ],
   "client": [
-    "client.MouseMixin",
     "client.access.CreativeSlotAccessor",
     "client.access.HandledScreenAccessor",
     "client.access.ScreenAccessor",
