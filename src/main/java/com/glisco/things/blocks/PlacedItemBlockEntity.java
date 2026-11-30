@@ -1,14 +1,14 @@
 package com.glisco.things.blocks;
 
-import io.wispforest.owo.ops.WorldOps;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,27 +30,30 @@ public class PlacedItemBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void writeNbt(NbtCompound tag) {
-        super.writeNbt(tag);
+    public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
 
-        var itemNbt = new NbtCompound();
-        item.writeNbt(itemNbt);
+        var itemNbt = new CompoundTag();
+        item.save(itemNbt);
         tag.put("Item", itemNbt);
 
         tag.putInt("Rotation", rotation);
     }
 
     @Override
-    public void readNbt(NbtCompound tag) {
-        super.readNbt(tag);
-        if (tag.contains("Item")) item = ItemStack.fromNbt(tag.getCompound("Item"));
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        if (tag.contains("Item")) item = ItemStack.of(tag.getCompound("Item"));
         this.rotation = tag.getInt("Rotation");
     }
 
     @Override
-    public void markDirty() {
-        super.markDirty();
-        WorldOps.updateIfOnServer(world, pos);
+    public void setChanged() {
+        super.setChanged();
+        if (level != null && !level.isClientSide) {
+            BlockState state = getBlockState();
+            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
+        }
     }
 
     public int getRotation() {
@@ -61,7 +64,7 @@ public class PlacedItemBlockEntity extends BlockEntity {
         this.rotation = rotation;
         if (this.rotation > 7) this.rotation = 0;
         if (this.rotation < 0) this.rotation = 7;
-        this.markDirty();
+        this.setChanged();
     }
 
     public void changeRotation(boolean direction) {
@@ -70,14 +73,14 @@ public class PlacedItemBlockEntity extends BlockEntity {
 
     @Nullable
     @Override
-    public Packet<ClientPlayPacketListener> toUpdatePacket() {
-        return BlockEntityUpdateS2CPacket.create(this);
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        var tag = new NbtCompound();
-        this.writeNbt(tag);
+    public CompoundTag getUpdateTag() {
+        var tag = new CompoundTag();
+        this.saveAdditional(tag);
         return tag;
     }
 }

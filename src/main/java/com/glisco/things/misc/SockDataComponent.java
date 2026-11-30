@@ -1,29 +1,31 @@
 package com.glisco.things.misc;
 
 import com.glisco.things.Things;
-import dev.onyxstudios.cca.api.v3.component.Component;
-import dev.onyxstudios.cca.api.v3.component.tick.ServerTickingComponent;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
-public class SockDataComponent implements Component, ServerTickingComponent {
+public class SockDataComponent {
 
-    private final PlayerEntity bearer;
-    private RegistryKey<World> lastWorld = null;
+    public interface Holder {
+        SockDataComponent things$sockData();
+    }
+
+    private final Player bearer;
+    private ResourceKey<Level> lastWorld = null;
 
     public boolean jumpySocksEquipped = false;
 
     private float speedModification = 0;
     private final Int2IntMap sockSpeeds = new Int2IntOpenHashMap();
 
-    public SockDataComponent(PlayerEntity bearer) {
+    public SockDataComponent(Player bearer) {
         this.bearer = bearer;
     }
 
@@ -39,15 +41,15 @@ public class SockDataComponent implements Component, ServerTickingComponent {
     public void modifySpeed(float amount) {
         if (amount == 0) return;
 
-        float cleanWalkSpeed = bearer.getAbilities().getWalkSpeed() - speedModification;
+        float cleanWalkSpeed = bearer.getAbilities().getWalkingSpeed() - speedModification;
         speedModification += amount;
         if (speedModification < 0) speedModification = 0;
 
         final var modifiedSpeed = cleanWalkSpeed + speedModification;
 
-        bearer.getAbilities().setWalkSpeed(modifiedSpeed);
-        bearer.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(modifiedSpeed);
-        bearer.sendAbilitiesUpdate();
+        bearer.getAbilities().setWalkingSpeed(modifiedSpeed);
+        bearer.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(modifiedSpeed);
+        bearer.onUpdateAbilities();
     }
 
     public void setModifier(float target) {
@@ -58,24 +60,22 @@ public class SockDataComponent implements Component, ServerTickingComponent {
         this.sockSpeeds.remove(slot);
     }
 
-    @Override
-    public void readFromNbt(NbtCompound tag) {
+    public void readFromNbt(CompoundTag tag) {
         this.speedModification = tag.getFloat("SpeedModification");
 
         this.sockSpeeds.clear();
-        tag.getList("SockSpeeds", NbtElement.COMPOUND_TYPE).forEach(element -> {
-            var nbt = (NbtCompound) element;
+        tag.getList("SockSpeeds", Tag.TAG_COMPOUND).forEach(element -> {
+            var nbt = (CompoundTag) element;
             this.sockSpeeds.put(nbt.getInt("Slot"), nbt.getInt("Speed"));
         });
     }
 
-    @Override
-    public void writeToNbt(NbtCompound tag) {
+    public void writeToNbt(CompoundTag tag) {
         tag.putFloat("SpeedModification", speedModification);
 
-        var list = new NbtList();
+        var list = new ListTag();
         this.sockSpeeds.forEach((slot, speed) -> {
-            var nbt = new NbtCompound();
+            var nbt = new CompoundTag();
             nbt.putInt("Slot", slot);
             nbt.putInt("Speed", speed);
             list.add(nbt);
@@ -83,9 +83,8 @@ public class SockDataComponent implements Component, ServerTickingComponent {
         tag.put("SockSpeeds", list);
     }
 
-    @Override
     public void serverTick() {
-        final var playerWorld = this.bearer.getWorld().getRegistryKey();
+        final var playerWorld = this.bearer.level().dimension();
         if (this.lastWorld == null) {
             this.lastWorld = playerWorld;
         } else if (playerWorld != this.lastWorld) {

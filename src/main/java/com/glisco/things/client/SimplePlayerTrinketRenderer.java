@@ -1,36 +1,45 @@
 package com.glisco.things.client;
 
 import com.glisco.things.Things;
-import dev.emi.trinkets.api.SlotReference;
-import dev.emi.trinkets.api.client.TrinketRenderer;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.model.EntityModel;
-import net.minecraft.client.render.entity.model.PlayerEntityModel;
-import net.minecraft.client.render.model.json.ModelTransformationMode;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
+import com.mojang.blaze3d.vertex.PoseStack;
+import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.client.ICurioRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 
 @FunctionalInterface
-public interface SimplePlayerTrinketRenderer extends TrinketRenderer {
+public interface SimplePlayerTrinketRenderer extends ICurioRenderer {
 
     @Override
-    @Environment(EnvType.CLIENT)
-    @SuppressWarnings("unchecked")
-    default void render(ItemStack stack, SlotReference slotReference, EntityModel<? extends LivingEntity> contextModel, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, LivingEntity entity, float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
-        if (!Things.CONFIG.renderTrinkets()) return;
-        if (!(entity instanceof AbstractClientPlayerEntity player)) return;
-
-        align(player, (PlayerEntityModel<AbstractClientPlayerEntity>) contextModel, matrices, headYaw, headPitch);
-
-        MinecraftClient.getInstance().getItemRenderer().renderItem(stack, ModelTransformationMode.GROUND, light, OverlayTexture.DEFAULT_UV, matrices, vertexConsumers, entity.getWorld(), 0);
+    default <T extends LivingEntity, M extends EntityModel<T>> void render(
+            ItemStack stack, SlotContext slot, PoseStack matrices, RenderLayerParent<T, M> parent,
+            MultiBufferSource buffers, int light, float limbAngle, float limbDistance, float tickDelta,
+            float animationProgress, float headYaw, float headPitch) {
+        render(stack, slot, parent.getModel(), matrices, buffers, light, slot.entity(),
+                limbAngle, limbDistance, tickDelta, animationProgress, headYaw, headPitch);
     }
 
-    @Environment(EnvType.CLIENT)
-    void align(AbstractClientPlayerEntity player, PlayerEntityModel<AbstractClientPlayerEntity> model, MatrixStack matrices, float headYaw, float headPitch);
+    @OnlyIn(Dist.CLIENT)
+    @SuppressWarnings("unchecked")
+    default void render(ItemStack stack, SlotContext slotReference, EntityModel<? extends LivingEntity> contextModel, PoseStack matrices, MultiBufferSource vertexConsumers, int light, LivingEntity entity, float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
+        if (!Things.CONFIG.renderTrinkets()) return;
+        if (!(entity instanceof AbstractClientPlayer player) || !(contextModel instanceof PlayerModel<?>)) return;
+
+        align(player, (PlayerModel<AbstractClientPlayer>) contextModel, matrices, headYaw, headPitch);
+
+        Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, matrices, vertexConsumers, entity.level(), 0);
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    void align(AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> model, PoseStack matrices, float headYaw, float headPitch);
 }

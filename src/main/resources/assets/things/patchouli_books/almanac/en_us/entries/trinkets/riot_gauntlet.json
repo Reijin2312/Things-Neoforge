@@ -1,0 +1,18 @@
+{
+  "name": "Riot Gauntlet",
+  "category": "things:trinkets",
+  "icon": "things:riot_gauntlet",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Utilizing $(d)Gleaming Compound$()'s magical properties and the pure blunt force of two $(d)Netherite Ingots$() to the face, the $(d)Riot Gauntlet$() enhances its wearers strength significantly. Dismembering a lone Zombie proves effortless even without a weapon, making the Gauntlet a warrior's best friend."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:riot_gauntlet"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:riot_gauntlet": 0
+  }
+}

@@ -1,13 +1,6 @@
 package com.glisco.things.mixin;
 
 import com.glisco.things.Things;
-import net.minecraft.block.entity.BeaconBlockEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,14 +8,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import net.minecraft.world.phys.AABB;
 
 @Mixin(BeaconBlockEntity.class)
 public class BeaconBlockEntityMixin {
 
-    @Inject(method = "applyPlayerEffects", at = @At(value = "INVOKE", target = "Ljava/util/List;iterator()Ljava/util/Iterator;", ordinal = 0), locals = LocalCapture.CAPTURE_FAILHARD)
-    private static void nerfHaste(World world, BlockPos pos, int beaconLevel, StatusEffect primaryEffect, StatusEffect secondaryEffect, CallbackInfo ci, double d, int i, int j, Box box, List<PlayerEntity> list) {
-        if (!Things.CONFIG.nerfBeaconsWithMomentum() || secondaryEffect != StatusEffects.HASTE) return;
-        list.removeIf(playerEntity -> playerEntity.hasStatusEffect(Things.MOMENTUM));
+    @Inject(method = "applyEffects", at = @At(value = "INVOKE", target = "Ljava/util/List;iterator()Ljava/util/Iterator;", ordinal = 0), locals = LocalCapture.CAPTURE_FAILHARD)
+    private static void nerfHaste(Level world, BlockPos pos, int beaconLevel, MobEffect primaryEffect, MobEffect secondaryEffect, CallbackInfo ci, double d, int i, int j, AABB box, List<Player> list) {
+        if (!Things.CONFIG.nerfBeaconsWithMomentum() || secondaryEffect != MobEffects.DIG_SPEED) return;
+        list.removeIf(playerEntity -> playerEntity.hasEffect(Things.MOMENTUM));
     }
 
 }

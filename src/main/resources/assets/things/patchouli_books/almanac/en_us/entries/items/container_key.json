@@ -1,0 +1,18 @@
+{
+  "name": "Container Key",
+  "category": "things:items",
+  "icon": "things:container_key",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(d)Container Key$() might prove a pretty useful utility to those keen on protecting their belongings. By $(6)Shift-Right-Clicking$() on any container (eg. Chest, Furnace, ...) it will be locked and can only be opened again using this $(6)one specific$() key until one chooses to unlock it again. This can be done just as easily by $(6)Shift-Right-Clicking$() with the key again."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "<recipe;things:container_key>$(br2)One should keep in mind however, that, to those so inclined, overcoming this protection should prove trivial by simply destroying the container in question."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:container_key": 0
+  }
+}

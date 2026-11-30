@@ -1,77 +1,76 @@
 package com.glisco.things.items.generic;
 
+import net.minecraft.world.item.Item;
 import com.glisco.things.Things;
 import com.glisco.things.items.ItemWithExtendableTooltip;
-import io.wispforest.owo.itemgroup.OwoItemSettings;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.FireballEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.UseAction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
-
 import java.util.Collections;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public class InfernalScepterItem extends ItemWithExtendableTooltip {
 
     public InfernalScepterItem() {
-        super(new OwoItemSettings().group(Things.THINGS_GROUP).maxCount(1).maxDamage(Things.CONFIG.infernalScepterDurability()).fireproof());
+        super(new Item.Properties().stacksTo(1).durability(Things.CONFIG.infernalScepterDurability()).fireResistant());
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        if (!user.getInventory().containsAny(Collections.singleton(Items.FIRE_CHARGE))) return TypedActionResult.fail(user.getStackInHand(hand));
-        user.setCurrentHand(hand);
-        return TypedActionResult.success(user.getStackInHand(hand));
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+        if (!user.getInventory().hasAnyOf(Collections.singleton(Items.FIRE_CHARGE))) return InteractionResultHolder.fail(user.getItemInHand(hand));
+        user.startUsingItem(hand);
+        return InteractionResultHolder.success(user.getItemInHand(hand));
     }
 
     @Override
-    public UseAction getUseAction(ItemStack stack) {
-        return UseAction.BOW;
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.BOW;
     }
 
     @Override
-    public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
-        if (!(user instanceof PlayerEntity player)) return;
+    public void releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {
+        if (!(user instanceof Player player)) return;
         if (72000 - remainingUseTicks < 20) return;
 
         final var inventory = player.getInventory();
-        if (!inventory.containsAny(Collections.singleton(Items.FIRE_CHARGE))) return;
+        if (!inventory.hasAnyOf(Collections.singleton(Items.FIRE_CHARGE))) return;
 
-        if (!world.isClient) {
-            Vec3d vec3d = player.getRotationVec(0.0F);
+        if (!world.isClientSide) {
+            Vec3 vec3d = player.getViewVector(0.0F);
             double vX = (player.getX() + vec3d.x * 4.0D) - player.getX();
             double vY = (player.getY() + vec3d.y * 4.0D) - player.getY();
             double vZ = (player.getZ() + vec3d.z * 4.0D) - player.getZ();
 
-            FireballEntity fireball = new FireballEntity(world, user, vX, vY, vZ, 3);
-            fireball.updatePosition(player.getX() + vec3d.x * 2.0D, player.getEyeY() - 1, player.getZ() + vec3d.z * 2.0D);
-            world.spawnEntity(fireball);
-            world.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.ENTITY_GHAST_SHOOT, SoundCategory.PLAYERS, 1, 1);
+            LargeFireball fireball = new LargeFireball(world, user, vX, vY, vZ, 3);
+            fireball.absMoveTo(player.getX() + vec3d.x * 2.0D, player.getEyeY() - 1, player.getZ() + vec3d.z * 2.0D);
+            world.addFreshEntity(fireball);
+            world.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.GHAST_SHOOT, SoundSource.PLAYERS, 1, 1);
 
-            stack.damage(1, user, (p) -> {
-                user.sendToolBreakStatus(user.getActiveHand());
+            stack.hurtAndBreak(1, user, (p) -> {
+                user.broadcastBreakEvent(user.getUsedItemHand());
             });
         }
 
-        for (int slot = 0; slot < inventory.size(); slot++) {
-            final var ammoStack = inventory.getStack(slot);
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            final var ammoStack = inventory.getItem(slot);
 
-            if (ammoStack.isOf(Items.FIRE_CHARGE)) {
-                ammoStack.decrement(1);
+            if (ammoStack.is(Items.FIRE_CHARGE)) {
+                ammoStack.shrink(1);
                 break;
             }
         }
     }
 
     @Override
-    public int getMaxUseTime(ItemStack stack) {
+    public int getUseDuration(ItemStack stack) {
         return 72000;
     }
 }

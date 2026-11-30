@@ -1,0 +1,18 @@
+{
+  "name": "物品磁铁",
+  "category": "things:items",
+  "icon": "things:item_magnet",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(d)物品磁铁$()是世上所有环卫工人~~$(7)和/或小偷$()~~的无价之宝。当你$(6)右键使用$()它后，它会发出一道射线，通过其内置的末影珍珠将附近所有的物品传送到你的背包里，牛的一批。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:item_magnet"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:item_magnet": 0
+  }
+}

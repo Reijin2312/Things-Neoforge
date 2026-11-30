@@ -1,0 +1,18 @@
+{
+  "name": "Apple",
+  "category": "things:items",
+  "icon": "minecraft:apple",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Apples are food items that can be eaten by the player.$(br2)To eat an apple, press and hold use while it is selected in the hotbar or put it in your face. Eating one restores 4 hunger and 2.4 saturation.$(br2)Placing an apple into a composter has a 65% (13⁄20) chance of raising the compost level by 1."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "![](things:textures/gui/apple_patchouli.png,fit)$(br2)How to correctly install $(c)Apple$()"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "minecraft:apple": 0
+  }
+}

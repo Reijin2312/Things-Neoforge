@@ -1,34 +1,34 @@
 package com.glisco.things.enchantments;
 
 import com.glisco.things.Things;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentTarget;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentCategory;
 
 public class RetributionEnchantment extends Enchantment {
 
     public RetributionEnchantment() {
-        super(Rarity.UNCOMMON, EnchantmentTarget.BREAKABLE, new EquipmentSlot[]{EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND});
+        super(Rarity.UNCOMMON, EnchantmentCategory.BREAKABLE, new EquipmentSlot[]{EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND});
     }
 
     @Override
-    public int getMinPower(int level) {
+    public int getMinCost(int level) {
         return 25;
     }
 
     @Override
-    public int getMaxPower(int level) {
+    public int getMaxCost(int level) {
         return 75;
     }
 
     @Override
-    public boolean isTreasure() {
+    public boolean isTreasureOnly() {
         return true;
     }
 
     @Override
-    public boolean isAcceptableItem(ItemStack stack) {
-        return Things.isShield(stack.getItem());
+    public boolean canEnchant(ItemStack stack) {
+        return Things.isShield(stack);
     }
 }

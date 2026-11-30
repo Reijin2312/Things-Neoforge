@@ -12,13 +12,12 @@ import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.plugin.common.displays.brewing.DefaultBrewingDisplay;
 import me.shedaniel.rei.plugin.common.displays.crafting.DefaultCraftingDisplay;
-import net.minecraft.block.Blocks;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.potion.PotionUtil;
-import net.minecraft.potion.Potions;
-import net.minecraft.recipe.ShapelessRecipe;
-
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.level.block.Blocks;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,8 +37,8 @@ public class ThingsPlugin implements REIClientPlugin {
         final var awkwardPotion = new ItemStack(Items.POTION);
         final var swiftnessPotion = new ItemStack(Items.POTION);
 
-        PotionUtil.setPotion(awkwardPotion, Potions.AWKWARD);
-        PotionUtil.setPotion(swiftnessPotion, Potions.STRONG_SWIFTNESS);
+        PotionUtils.setPotion(awkwardPotion, Potions.AWKWARD);
+        PotionUtils.setPotion(swiftnessPotion, Potions.STRONG_SWIFTNESS);
 
         registry.add(new DefaultBrewingDisplay(EntryIngredients.of(awkwardPotion),
                 EntryIngredients.of(Items.ENDER_PEARL), EntryStacks.of(ThingsItems.RECALL_POTION)));

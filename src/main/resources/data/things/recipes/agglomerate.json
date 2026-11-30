@@ -1,7 +1,7 @@
 {
-  "fabric:load_conditions": [
+  "conditions": [
     {
-      "condition": "things:agglomeration_enabled"
+      "type": "things:agglomeration_enabled"
     }
   ],
   "type": "things:agglomerate"

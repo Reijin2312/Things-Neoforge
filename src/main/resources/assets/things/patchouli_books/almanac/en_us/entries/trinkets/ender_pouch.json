@@ -1,0 +1,18 @@
+{
+  "name": "Ender Pouch",
+  "category": "things:trinkets",
+  "icon": "things:ender_pouch",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Everyone knows the pain of having to return from an exploring venture early to empty one's inventory. Now this issue can not be remedied with such simple materials, yet at least the $(d)Ender Pouch$() manages to almost double the time spent adventuring. Effectively being a portable Ender Chest, it provides quick access to the user's $(6)Ender Inventory$()."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:ender_pouch"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:ender_pouch": 0
+  }
+}

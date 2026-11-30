@@ -1,17 +1,22 @@
 # Things
 
-[![curseforge](https://img.shields.io/badge/-CurseForge-gray?style=for-the-badge&logo=curseforge&labelColor=orange)](https://www.curseforge.com/minecraft/mc-mods/things-fabric)
-[![modrinth](https://img.shields.io/badge/-modrinth-gray?style=for-the-badge&labelColor=green&labelWidth=15&logo=appveyor&logoColor=white)](https://modrinth.com/mod/things)
-[![release](https://img.shields.io/github/v/release/glisco03/things?logo=github&style=for-the-badge)](https://github.com/glisco03/things/releases)
-[![discord](https://img.shields.io/discord/825828008644313089?label=wisp%20forest&logo=discord&logoColor=white&style=for-the-badge)](https://discord.gg/xrwHKktV2d)
+Things adds small tools and equipable accessories to vanilla Minecraft. It includes the Displacement Tome,
+Ender Pouch, Bater Wucket, gleaming ore and fixtures, and the Things Almanac.
 
-## Overview
+This branch targets Minecraft **1.20.1** on **Forge**. It uses Curios for equipment and Patchouli for the
+Almanac, which keeps the original Lavender book's articles and recipes. Roughly Enough Items is optional.
 
-Things is a collection of random trinkets, items and features that I feel enhance the Vanilla experience in a non-instrusive way. Among its features are the 
-*Enchanted Wax Gland* which lets you travel very quickly in water, the *Displacement Tome* which is essentially a Warp Book remake, the *Bater Wucket* which is an
-infinite Water Bucket and many more
+## Build and verify
 
-## Credits
- - **Pois1x** for making the textures
- - **naschhorn** for helping with the Almanac
- - **pvpTurtle** for contributing ideas
+Run `./gradlew build runGameTestServer` with Java 17. The JAR is written to `build/libs`.
+Run `python tools/smoke_test.py` to check the JAR and a fresh dedicated server.
+
+## Authors
+
+- [glisco](https://github.com/gliscowo), original author
+- [Raijin](https://github.com/Reijin2312), Forge and NeoForge port
+
+Thanks to Pois1x for textures, naschhorn for the Almanac, pvpTurtle for ideas, and Noaaan, esi0rot,
+BasiqueEvangelist and the Wisp Forest contributors.
+
+[Original source](https://github.com/wisp-forest/things) · [MIT license](LICENSE)

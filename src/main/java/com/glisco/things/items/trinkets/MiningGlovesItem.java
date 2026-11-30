@@ -1,25 +1,25 @@
 package com.glisco.things.items.trinkets;
 
+import net.minecraft.world.item.Item;
 import com.glisco.things.Things;
 import com.glisco.things.items.TrinketItemWithOptionalTooltip;
-import dev.emi.trinkets.api.SlotReference;
-import io.wispforest.owo.itemgroup.OwoItemSettings;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.network.ServerPlayerEntity;
+import top.theillusivec4.curios.api.SlotContext;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
 public class MiningGlovesItem extends TrinketItemWithOptionalTooltip {
 
     public MiningGlovesItem() {
-        super(new OwoItemSettings().maxCount(1).group(Things.THINGS_GROUP));
+        super(new Item.Properties().stacksTo(1));
     }
 
     @Override
-    public void tick(ItemStack stack, SlotReference slot, LivingEntity entity) {
-        if (!(entity instanceof ServerPlayerEntity player)) return;
+    public void tick(ItemStack stack, SlotContext slot, LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player)) return;
 
-        player.addStatusEffect(new StatusEffectInstance(Things.MOMENTUM, 5,
+        player.addEffect(new MobEffectInstance(Things.MOMENTUM, 5,
                 Things.CONFIG.effectLevels.miningGloveMomentum() - 1, true, false, true));
     }
 }

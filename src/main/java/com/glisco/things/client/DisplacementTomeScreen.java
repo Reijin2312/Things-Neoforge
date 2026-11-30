@@ -4,138 +4,93 @@ import com.glisco.things.Things;
 import com.glisco.things.items.ThingsItems;
 import com.glisco.things.items.generic.DisplacementTomeItem;
 import com.glisco.things.misc.DisplacementTomeScreenHandler;
-import io.wispforest.owo.ops.TextOps;
-import io.wispforest.owo.ui.base.BaseUIModelHandledScreen;
-import io.wispforest.owo.ui.base.BaseUIModelScreen;
-import io.wispforest.owo.ui.component.ButtonComponent;
-import io.wispforest.owo.ui.component.LabelComponent;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.core.Color;
-import io.wispforest.owo.ui.core.Component;
-import io.wispforest.owo.ui.core.CursorStyle;
-import io.wispforest.owo.ui.core.Positioning;
-import io.wispforest.owo.ui.util.UISounds;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
+import com.glisco.things.misc.LegacyItemData;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
 
-import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 
-public class DisplacementTomeScreen extends BaseUIModelHandledScreen<FlowLayout, DisplacementTomeScreenHandler> {
+public class DisplacementTomeScreen extends AbstractContainerScreen<DisplacementTomeScreenHandler> {
+    private static final ResourceLocation BACKGROUND = Things.id("textures/gui/displacement_tome.png");
+    private static final String TRANSLATION = "gui.things.displacement_tome.";
+    private final Inventory inventory;
 
-    private final PlayerInventory inventory;
-
-    protected DisplacementTomeScreen(DisplacementTomeScreenHandler handler, PlayerInventory inventory, Text title) {
-//        super(handler, inventory, title, FlowLayout.class, BaseUIModelScreen.DataSource.file("../src/main/resources/assets/things/owo_ui/displacement_tome.xml"));
-        super(handler, inventory, title, FlowLayout.class, BaseUIModelScreen.DataSource.asset(Things.id("displacement_tome")));
+    public DisplacementTomeScreen(DisplacementTomeScreenHandler menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
         this.inventory = inventory;
+        this.imageWidth = 147;
+        this.imageHeight = 166;
     }
 
     @Override
     protected void init() {
-        this.uiAdapter = null;
         super.init();
-    }
-
-    @Override
-    @SuppressWarnings("ConstantConditions")
-    protected void build(FlowLayout rootComponent) {
-        if (this.handler.getBook() == ItemStack.EMPTY) return;
-
-        var bookNbt = this.handler.getBook().getOrCreateNbt();
-        var buttonContainer = rootComponent.childById(FlowLayout.class, "button-container");
-        var floatingAnchor = rootComponent.childById(FlowLayout.class, "floating-anchor");
-
-        rootComponent.childById(LabelComponent.class, "charge-label").text(Text.translatable("gui.things.displacement_tome.charges", bookNbt.get(DisplacementTomeItem.FUEL)));
-
-        var targets = new HashSet<String>();
-
-        var newButton = rootComponent.childById(ButtonComponent.class, "new-button");
-        newButton.active = inventory.containsAny(Set.of(ThingsItems.DISPLACEMENT_PAGE)) && bookNbt.get(DisplacementTomeItem.TARGETS).getSize() < 8;
-        if (!newButton.active) newButton.tooltip(Text.translatable("gui.things.displacement_tome.no_pages"));
-
-        newButton.onPress((ButtonComponent button) -> {
-            var floating = this.model.expandTemplate(FlowLayout.class, "create-box", Map.of("text", ""));
-            var createButton = floating.childById(ButtonComponent.class, "create-button");
-            var createBox = floating.childById(TextFieldWidget.class, "text-field");
-
-            createBox.setChangedListener(s -> createButton.active = !s.isBlank() && !targets.contains(s));
-            createButton.onPress(b -> this.handler.addPoint(createBox.getText()));
-
-            this.clearAnchor(floatingAnchor);
-
-            if (buttonContainer.children().isEmpty()) {
-                var background = rootComponent.childById(Component.class, "background");
-                floatingAnchor.positioning(Positioning.absolute(background.x() + 149, background.y() + 18));
-            } else {
-                var lastButton = buttonContainer.children().get(buttonContainer.children().size() - 1);
-                floatingAnchor.positioning(Positioning.absolute(lastButton.x() + lastButton.width() + 10, lastButton.y() + lastButton.height()));
-            }
-            floatingAnchor.child(floating);
-        });
-
-        if (bookNbt.has(DisplacementTomeItem.TARGETS)) {
-            for (var target : bookNbt.get(DisplacementTomeItem.TARGETS).getKeys()) {
-                targets.add(target);
-
-                var teleportComponent = this.model.expandTemplate(FlowLayout.class, "teleport-button", Map.of());
-                var teleportButton = teleportComponent.childById(ButtonComponent.class, "teleport-button");
-                var editLabel = teleportComponent.childById(LabelComponent.class, "edit-label");
-
-                teleportButton.setMessage(TextOps.withColor(target, 0x0096FF));
-                buttonContainer.child(teleportComponent);
-
-                teleportComponent.mouseEnter().subscribe(() -> editLabel.positioning(editLabel.positioning().get().withX(98)));
-                teleportComponent.mouseLeave().subscribe(() -> editLabel.positioning(editLabel.positioning().get().withX(110)));
-
-                editLabel.mouseEnter().subscribe(() -> editLabel.color(Color.ofArgb(0x00D7FF)));
-                editLabel.mouseLeave().subscribe(() -> editLabel.color(Color.ofArgb(0x0096FF)));
-                editLabel.cursorStyle(CursorStyle.HAND);
-
-                editLabel.mouseDown().subscribe((mouseX, mouseY, button) -> {
-                    UISounds.playInteractionSound();
-
-                    if (floatingAnchor.children().size() != 0 && floatingAnchor.positioning().get().y == teleportButton.y()) {
-                        this.clearAnchor(floatingAnchor);
-                        return true;
-                    }
-
-                    var floating = this.model.expandTemplate(FlowLayout.class, "edit-box", Map.of("text", target));
-                    var editBox = floating.childById(TextFieldWidget.class, "text-field");
-
-                    var renameButton = floating.childById(ButtonComponent.class, "rename-button");
-                    renameButton.onPress(b -> this.handler.renamePoint(target + ":" + editBox.getText()));
-                    floating.childById(ButtonComponent.class, "delete-button").onPress(b -> this.handler.deletePoint(target));
-
-                    editBox.setChangedListener(s -> renameButton.active = !s.isBlank() && !targets.contains(s));
-
-                    this.clearAnchor(floatingAnchor);
-                    floatingAnchor.positioning(Positioning.absolute(teleportButton.x() + teleportButton.width() + 10, teleportButton.y()));
-                    floatingAnchor.child(floating);
-
-                    return true;
-                });
-
-                teleportButton.onPress((ButtonComponent button) -> this.handler.requestTeleport(target));
-            }
+        var tome = menu.getBook();
+        if (tome.isEmpty()) return;
+        var targets = LegacyItemData.getCompound(tome, DisplacementTomeItem.TARGETS).getAllKeys();
+        int row = topPos + 24;
+        for (String target : targets.stream().sorted().limit(8).toList()) {
+            int y = row;
+            addRenderableWidget(Button.builder(Component.literal(target), button -> menu.requestTeleport(target))
+                    .bounds(leftPos + 13, y, 103, 14).build());
+            addRenderableWidget(Button.builder(Component.translatable(TRANSLATION + "edit_hint"),
+                    button -> openEditor(targets, target)).bounds(leftPos + 117, y, 16, 14).build());
+            row += 15;
         }
+        Button create = addRenderableWidget(Button.builder(Component.translatable(TRANSLATION + "create"),
+                button -> openEditor(targets, null)).bounds(leftPos + 43, topPos + 145, 60, 15).build());
+        create.active = targets.size() < 8 && inventory.hasAnyOf(Set.of(ThingsItems.DISPLACEMENT_PAGE));
+        if (!create.active) create.setTooltip(Tooltip.create(Component.translatable(TRANSLATION + "no_pages")));
     }
 
-    private void clearAnchor(FlowLayout layout) {
-        if (layout.children().size() < 1) return;
-        layout.removeChild(layout.children().get(0));
+    private void openEditor(Set<String> targets, String target) {
+        rebuildWidgets();
+        int x = Math.max(3, leftPos + (imageWidth - 122) / 2);
+        int y = topPos + 63;
+        EditBox name = new EditBox(font, x, y, 122, 20,
+                Component.translatable(TRANSLATION + (target == null ? "create" : "rename")));
+        name.setMaxLength(64);
+        if (target != null) name.setValue(target);
+        var submit = addRenderableWidget(Button.builder(Component.translatable(TRANSLATION + (target == null ? "create" : "rename")),
+                button -> {
+                    if (target == null) menu.addPoint(name.getValue());
+                    else menu.renamePoint(target + ":" + name.getValue());
+                }).bounds(x, y + 22, target == null ? 122 : 60, 18).build());
+        if (target != null) {
+            addRenderableWidget(Button.builder(Component.translatable(TRANSLATION + "delete"),
+                    button -> menu.deletePoint(target)).bounds(x + 62, y + 22, 60, 18).build());
+        }
+        submit.active = false;
+        name.setResponder(value -> submit.active = !value.isBlank() && value.indexOf(':') < 0 && !targets.contains(value));
+        addRenderableWidget(name);
+        setInitialFocus(name);
+    }
+
+    public void refresh() {
+        rebuildWidgets();
     }
 
     @Override
-    public void clearAndInit() {
-        super.clearAndInit();
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        renderTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
-    protected void drawForeground(DrawContext context, int mouseX, int mouseY) {}
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        graphics.blit(BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        graphics.drawCenteredString(font, Component.translatable(TRANSLATION + "charges",
+                LegacyItemData.getInt(menu.getBook(), DisplacementTomeItem.FUEL)), imageWidth / 2, 11, 0x144B67);
+    }
 }

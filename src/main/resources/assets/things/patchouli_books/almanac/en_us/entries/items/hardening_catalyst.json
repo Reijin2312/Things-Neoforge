@@ -1,0 +1,18 @@
+{
+  "name": "Hardening Catalyst",
+  "category": "things:items",
+  "icon": "things:hardening_catalyst",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Combining a $(d)Nether Star$() with many hard things seems to result in a fluid of all things. This resulting fluid however, possess an interesting property. Pouring it over something with durability in an $(6)Anvil$() will, for some experience cost, make that item $(6)unbreakable$()."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:hardening_catalyst"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:hardening_catalyst": 0
+  }
+}

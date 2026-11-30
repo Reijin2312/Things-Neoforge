@@ -1,13 +1,13 @@
 package com.glisco.things.mixin;
 
+import com.glisco.things.compat.curios.ThingsEquipment;
 import com.glisco.things.items.ThingsItems;
-import dev.emi.trinkets.api.TrinketsApi;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.PotionItem;
-import net.minecraft.stat.Stats;
-import net.minecraft.world.World;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,14 +16,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(PotionItem.class)
 public class PotionItemMixin {
 
-    @Inject(method = "finishUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;incrementStat(Lnet/minecraft/stat/Stat;)V"), cancellable = true)
-    public void consume(ItemStack stack, World world, LivingEntity user, CallbackInfoReturnable<ItemStack> cir) {
-        PlayerEntity playerEntity = (PlayerEntity) user;
+    @Inject(method = "finishUsingItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;awardStat(Lnet/minecraft/stats/Stat;)V"), cancellable = true)
+    public void consume(ItemStack stack, Level world, LivingEntity user, CallbackInfoReturnable<ItemStack> cir) {
+        Player playerEntity = (Player) user;
 
         if (world.random.nextDouble() > 0.75) return;
-        if (!TrinketsApi.getTrinketComponent(playerEntity).get().isEquipped(ThingsItems.PLACEBO)) return;
+        if (!ThingsEquipment.equipped(playerEntity, ThingsItems.PLACEBO)) return;
 
-        playerEntity.incrementStat(Stats.USED.getOrCreateStat((PotionItem) (Object) this));
+        playerEntity.awardStat(Stats.ITEM_USED.get((PotionItem) (Object) this));
         cir.setReturnValue(stack);
     }
 

@@ -1,0 +1,11 @@
+{
+  "name": "Retribution",
+  "category": "things:blocks",
+  "icon": "minecraft:enchanted_book",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(6)Shield$() is, of course, one of the most advantageous pieces of battle equipment. Yet, there seems to be a lack enchantments for it. $(6)Retribution$() is here to fill that gap. A $(6)treasure enchantment$() only obtained through exploration, it can be applied to $(d)Shields$() and bestows $(6)2 seconds of strength$() onto the user $(6)upon successfully blocking an incoming attack$()."
+    }
+  ]
+}

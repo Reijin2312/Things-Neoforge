@@ -1,18 +1,18 @@
 package com.glisco.things.mixin;
 
+import com.glisco.things.compat.curios.ThingsEquipment;
 import com.glisco.things.Things;
 import com.glisco.things.items.ThingsItems;
 import com.glisco.things.misc.ExtendedStatusEffectInstance;
-import dev.emi.trinkets.api.TrinketsApi;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -24,49 +24,49 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity {
 
-    public LivingEntityMixin(EntityType<?> type, World world) {
+    public LivingEntityMixin(EntityType<?> type, Level world) {
         super(type, world);
     }
 
-    @Inject(method = "takeShieldHit", at = @At("HEAD"))
+    @Inject(method = "blockUsingShield", at = @At("HEAD"))
     public void onShieldHit(LivingEntity attacker, CallbackInfo ci) {
 
         LivingEntity user = (LivingEntity) (Object) this;
 
-        if (!Things.isShield(user.getActiveItem().getItem())) return;
-        if (!EnchantmentHelper.fromNbt(user.getActiveItem().getEnchantments()).containsKey(Things.RETRIBUTION)) return;
-        user.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 40, 0));
+        if (!Things.isShield(user.getUseItem())) return;
+        if (!EnchantmentHelper.deserializeEnchantments(user.getUseItem().getEnchantmentTags()).containsKey(Things.RETRIBUTION)) return;
+        user.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 0));
     }
 
-    @Inject(method = "blockedByShield", at = @At("RETURN"))
+    @Inject(method = "isDamageSourceBlocked", at = @At("RETURN"))
     public void onShieldBlock(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
 
         if (!cir.getReturnValue()) return;
 
         LivingEntity user = (LivingEntity) (Object) this;
 
-        if (!Things.isShield(user.getActiveItem().getItem())) return;
-        if (!EnchantmentHelper.fromNbt(user.getActiveItem().getEnchantments()).containsKey(Things.RETRIBUTION)) return;
-        user.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 40, 0));
+        if (!Things.isShield(user.getUseItem())) return;
+        if (!EnchantmentHelper.deserializeEnchantments(user.getUseItem().getEnchantmentTags()).containsKey(Things.RETRIBUTION)) return;
+        user.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 0));
     }
 
     @SuppressWarnings("InvalidInjectorMethodSignature")
-    @ModifyVariable(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;hasStatusEffect(Lnet/minecraft/entity/effect/StatusEffect;)Z", ordinal = 1), ordinal = 1)
+    @ModifyVariable(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hasEffect(Lnet/minecraft/world/effect/MobEffect;)Z", ordinal = 1), ordinal = 1)
     public float waxGlandWater(float j) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (!(entity instanceof PlayerEntity player)) return j;
+        if (!(entity instanceof Player player)) return j;
 
-        if (!TrinketsApi.getTrinketComponent(player).get().isEquipped(ThingsItems.ENCHANTED_WAX_GLAND)) return j;
+        if (!ThingsEquipment.equipped(player, ThingsItems.ENCHANTED_WAX_GLAND)) return j;
 
         return j * Things.CONFIG.waxGlandMultiplier();
     }
 
-    @ModifyArg(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;updateVelocity(FLnet/minecraft/util/math/Vec3d;)V"))
+    @ModifyArg(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V"))
     public float waxGlandLava(float speed) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (!(entity instanceof PlayerEntity player)) return speed;
+        if (!(entity instanceof Player player)) return speed;
 
-        if (TrinketsApi.getTrinketComponent(player).get().isEquipped(ThingsItems.ENCHANTED_WAX_GLAND) && TrinketsApi.getTrinketComponent(player).get().isEquipped(ThingsItems.HADES_CRYSTAL)) {
+        if (ThingsEquipment.equipped(player, ThingsItems.ENCHANTED_WAX_GLAND) && ThingsEquipment.equipped(player, ThingsItems.HADES_CRYSTAL)) {
             int depthStrider = EnchantmentHelper.getDepthStrider(player);
             return 0.0175f * Things.CONFIG.waxGlandMultiplier() + 0.1f * depthStrider;
         }
@@ -75,41 +75,41 @@ public abstract class LivingEntityMixin extends Entity {
     }
 
     @SuppressWarnings("InvalidInjectorMethodSignature")
-    @ModifyVariable(method = "handleFallDamage", at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/entity/LivingEntity;computeFallDamage(FF)I"))
+    @ModifyVariable(method = "causeFallDamage", at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/world/entity/LivingEntity;calculateFallDamage(FF)I"))
     private int decreaseFallDamage(int originalFallDamage) {
-        if (Things.getTrinkets((LivingEntity) (Object) this).isEquipped(ThingsItems.SHOCK_ABSORBER)) {
+        if (ThingsEquipment.equipped((LivingEntity) (Object) this, ThingsItems.SHOCK_ABSORBER)) {
             return originalFallDamage - (int) Math.min(16, originalFallDamage * 0.20f);
         } else {
             return originalFallDamage;
         }
     }
 
-    @ModifyArg(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;damage(Lnet/minecraft/entity/damage/DamageSource;F)Z"))
+    @ModifyArg(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
     private float decreaseKineticDamage(DamageSource source, float damage) {
-        if (source.getType() != this.getWorld().getDamageSources().flyIntoWall().getType())
+        if (source.type() != this.level().damageSources().flyIntoWall().type())
             return damage;
 
-        if (Things.getTrinkets((LivingEntity) (Object) this).isEquipped(ThingsItems.SHOCK_ABSORBER)) {
+        if (ThingsEquipment.equipped((LivingEntity) (Object) this, ThingsItems.SHOCK_ABSORBER)) {
             return damage / 4;
         } else {
             return damage;
         }
     }
 
-    @ModifyArg(method = "readCustomDataFromNbt", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"), index = 1)
+    @ModifyArg(method = "readAdditionalSaveData", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"), index = 1)
     private Object attachPlayerToEffect(Object effect) {
         ((ExtendedStatusEffectInstance) effect).things$setAttachedEntity((LivingEntity) (Object) this);
 
         return effect;
     }
 
-    @Inject(method = "onStatusEffectApplied", at = @At("HEAD"))
-    private void attachPlayerToEffect(StatusEffectInstance effect, Entity source, CallbackInfo ci) {
+    @Inject(method = "onEffectAdded", at = @At("HEAD"))
+    private void attachPlayerToEffect(MobEffectInstance effect, Entity source, CallbackInfo ci) {
         ((ExtendedStatusEffectInstance) effect).things$setAttachedEntity((LivingEntity) (Object) this);
     }
 
-    @Inject(method = "onStatusEffectUpgraded", at = @At("HEAD"))
-    private void attachPlayerToEffect(StatusEffectInstance effect, boolean reapplyEffect, Entity source, CallbackInfo ci) {
+    @Inject(method = "onEffectUpdated", at = @At("HEAD"))
+    private void attachPlayerToEffect(MobEffectInstance effect, boolean reapplyEffect, Entity source, CallbackInfo ci) {
         ((ExtendedStatusEffectInstance) effect).things$setAttachedEntity((LivingEntity) (Object) this);
     }
 }

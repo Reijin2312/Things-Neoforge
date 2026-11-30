@@ -1,57 +1,62 @@
 package com.glisco.things.blocks;
 
-import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
-import net.minecraft.block.*;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.DirectionProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.ItemScatterer;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class PlacedItemBlock extends BlockWithEntity {
+public class PlacedItemBlock extends BaseEntityBlock {
 
-    public static DirectionProperty FACING = Properties.FACING;
+    public static DirectionProperty FACING = BlockStateProperties.FACING;
 
-    private final VoxelShape OUTLINE_SHAPE_DOWN = Block.createCuboidShape(5, 0, 5, 11, 1, 11);
-    private final VoxelShape OUTLINE_SHAPE_UP = Block.createCuboidShape(5, 15, 5, 11, 16, 11);
-    private final VoxelShape OUTLINE_SHAPE_NORTH = Block.createCuboidShape(5, 5, 0, 11, 11, 1);
-    private final VoxelShape OUTLINE_SHAPE_SOUTH = Block.createCuboidShape(5, 5, 15, 11, 11, 16);
-    private final VoxelShape OUTLINE_SHAPE_EAST = Block.createCuboidShape(15, 5, 5, 16, 11, 11);
-    private final VoxelShape OUTLINE_SHAPE_WEST = Block.createCuboidShape(0, 5, 5, 1, 11, 11);
-    private final VoxelShape EMPTY_SHAPE = Block.createCuboidShape(0, 0, 0, 0, 0, 0);
+    private final VoxelShape OUTLINE_SHAPE_DOWN = Block.box(5, 0, 5, 11, 1, 11);
+    private final VoxelShape OUTLINE_SHAPE_UP = Block.box(5, 15, 5, 11, 16, 11);
+    private final VoxelShape OUTLINE_SHAPE_NORTH = Block.box(5, 5, 0, 11, 11, 1);
+    private final VoxelShape OUTLINE_SHAPE_SOUTH = Block.box(5, 5, 15, 11, 11, 16);
+    private final VoxelShape OUTLINE_SHAPE_EAST = Block.box(15, 5, 5, 16, 11, 11);
+    private final VoxelShape OUTLINE_SHAPE_WEST = Block.box(0, 5, 5, 1, 11, 11);
+    private final VoxelShape EMPTY_SHAPE = Block.box(0, 0, 0, 0, 0, 0);
 
     public PlacedItemBlock() {
-        super(FabricBlockSettings.create().nonOpaque().hardness(-1).sounds(BlockSoundGroup.METAL));
+        super(BlockBehaviour.Properties.of().noOcclusion().strength(-1).sound(SoundType.METAL));
     }
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new PlacedItemBlockEntity(pos, state);
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        switch (state.get(FACING)) {
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        switch (state.getValue(FACING)) {
             case UP:
                 return OUTLINE_SHAPE_UP;
             case DOWN:
@@ -69,49 +74,49 @@ public class PlacedItemBlock extends BlockWithEntity {
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         return EMPTY_SHAPE;
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         PlacedItemBlockEntity entity = (PlacedItemBlockEntity) world.getBlockEntity(pos);
-        entity.changeRotation(!player.isSneaking());
-        return ActionResult.SUCCESS;
+        entity.changeRotation(!player.isShiftKeyDown());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void onBlockBreakStart(BlockState state, World world, BlockPos pos, PlayerEntity player) {
-        player.getInventory().offerOrDrop(((PlacedItemBlockEntity) world.getBlockEntity(pos)).getItem());
-        world.setBlockState(pos, Blocks.AIR.getDefaultState());
+    public void attack(BlockState state, Level world, BlockPos pos, Player player) {
+        player.getInventory().placeItemBackInInventory(((PlacedItemBlockEntity) world.getBlockEntity(pos)).getItem());
+        world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState newState, WorldAccess world, BlockPos pos, BlockPos posFrom) {
-        return direction == state.get(FACING) && !state.canPlaceAt(world, pos) ? Blocks.AIR.getDefaultState() : state;
+    public BlockState updateShape(BlockState state, Direction direction, BlockState newState, LevelAccessor world, BlockPos pos, BlockPos posFrom) {
+        return direction == state.getValue(FACING) && !state.canSurvive(world, pos) ? Blocks.AIR.defaultBlockState() : state;
     }
 
-    public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
-        Direction direction = state.get(FACING);
-        BlockPos blockPos = pos.offset(direction);
+    public boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
+        Direction direction = state.getValue(FACING);
+        BlockPos blockPos = pos.relative(direction);
         BlockState blockState = world.getBlockState(blockPos);
-        return blockState.isSideSolidFullSquare(world, blockPos, direction.getOpposite());
+        return blockState.isFaceSturdy(world, blockPos, direction.getOpposite());
     }
 
     @Override
-    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
+    public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
         if (state.getBlock() != newState.getBlock()) {
-            ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), ((PlacedItemBlockEntity) world.getBlockEntity(pos)).getItem());
-            super.onStateReplaced(state, world, pos, newState, moved);
+            Containers.dropItemStack(world, pos.getX(), pos.getY(), pos.getZ(), ((PlacedItemBlockEntity) world.getBlockEntity(pos)).getItem());
+            super.onRemove(state, world, pos, newState, moved);
         }
     }
 
     @Override
-    public ItemStack getPickStack(BlockView world, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(BlockGetter world, BlockPos pos, BlockState state) {
         if (world.getBlockEntity(pos) instanceof PlacedItemBlockEntity placedItem) {
             return placedItem.getItem().copy();
         } else {
-            return super.getPickStack(world, pos, state);
+            return super.getCloneItemStack(world, pos, state);
         }
     }
 }

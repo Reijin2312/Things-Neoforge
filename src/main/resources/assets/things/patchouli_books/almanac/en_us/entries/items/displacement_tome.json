@@ -1,0 +1,27 @@
+{
+  "name": "Displacement Tome",
+  "category": "things:items",
+  "icon": "things:displacement_tome",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "It turns out that by taking advantage of $(d)Glowing Ink's$() peculiar properties, an $(d)Ender Pearl$() can be instructed to take the user to a specific location stored on a $(d)Displacement Page$(). These pages are too fragile to be used on their own however, and as such need to be contained in a $(d)Displacement Tome$() - the very same tool also used to inscribe said pages"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "This is achieved by opening the Tome when in possession of one or more $(d)Displacement Pages$() and clicking the $(6)+$() icon, which will create a new entry in the Tome and insert the page. One can edit a page's content by $(6)right-clicking$(), which even allows the user to discard it! The Tome also holds an internal buffer of $(d)Ender Pearls$(), filled by $(6)right-clicking it$() onto $(d)Ender Pearls$() in any inventory."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:displacement_tome"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:displacement_page"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:displacement_tome": 0,
+    "things:displacement_page": 0
+  }
+}

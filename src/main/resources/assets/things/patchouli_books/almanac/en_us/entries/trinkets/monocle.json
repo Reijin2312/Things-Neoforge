@@ -1,0 +1,18 @@
+{
+  "name": "Monocle",
+  "category": "things:trinkets",
+  "icon": "things:monocle",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Monocles have long been used to provide their wearer with better vision. Taking one and adding some $(d)Gleaming Powder$() onto it's lens gives it a magical glow that, when worn, grants $(6)Night Vision$() on top of the usual benefits."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:monocle"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:monocle": 0
+  }
+}

@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.glisco.things.mixin",
-  "compatibilityLevel": "JAVA_8",
+  "compatibilityLevel": "JAVA_17",
   "mixins": [
     "AbstractBlockStateMixin",
     "AnvilScreenHandlerMixin",
@@ -21,18 +21,18 @@
     "StatusEffectInstanceMixin",
     "StatusEffectUtilMixin",
     "access.ContainerLockAccessor",
+    "access.CriteriaTriggersAccessor",
     "access.ForgingScreenHandlerAccessor",
     "access.ItemAccessor",
-    "access.LockableContainerBlockEntityAccessor",
-    "trinkets.LivingEntityTrinketComponentMixin"
+    "access.LockableContainerBlockEntityAccessor"
   ],
   "client": [
     "client.access.CreativeSlotAccessor",
     "client.access.HandledScreenAccessor",
-    "client.MouseMixin",
     "client.access.ScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "refmap": "things.refmap.json"
 }

@@ -1,0 +1,20 @@
+{
+  "name": "Glowstone Fixtures",
+  "category": "things:blocks",
+  "icon": "things:quartz_glowstone_fixture",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A piece of Glowstone conveniently mounted on a small plate. Glows as bright as Glowstone and has pretty particles.$(br2)Pretty neat, huh$(br2)<recipe;things:quartz_glowstone_fixture>"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "<recipe;things:stone_glowstone_fixture> <recipe;things:deepslate_glowstone_fixture>"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "things:quartz_glowstone_fixture": 0,
+    "things:stone_glowstone_fixture": 0,
+    "things:deepslate_glowstone_fixture": 0
+  }
+}

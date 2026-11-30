@@ -1,49 +1,48 @@
 package com.glisco.things.items.trinkets;
 
+import net.minecraft.world.item.Item;
 import com.glisco.things.Things;
 import com.glisco.things.client.SimplePlayerTrinketRenderer;
 import com.glisco.things.items.TrinketItemWithOptionalTooltip;
-import dev.emi.trinkets.api.SlotReference;
-import dev.emi.trinkets.api.client.TrinketRenderer;
-import io.wispforest.owo.itemgroup.OwoItemSettings;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.entity.model.PlayerEntityModel;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.RotationAxis;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import top.theillusivec4.curios.api.SlotContext;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
 public class MonocleItem extends TrinketItemWithOptionalTooltip implements SimplePlayerTrinketRenderer {
 
     public MonocleItem() {
-        super(new OwoItemSettings().maxCount(1).group(Things.THINGS_GROUP));
+        super(new Item.Properties().stacksTo(1));
     }
 
     @Override
-    public void tick(ItemStack stack, SlotReference slot, LivingEntity entity) {
-        if (!(entity instanceof ServerPlayerEntity player)) return;
+    public void tick(ItemStack stack, SlotContext slot, LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player)) return;
 
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 610, 0, true, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 610, 0, true, false, true));
     }
 
     @Override
-    public void onUnequip(ItemStack stack, SlotReference slot, LivingEntity entity) {
-        if (!(entity instanceof ServerPlayerEntity player)) return;
+    public void onUnequip(ItemStack stack, SlotContext slot, LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player)) return;
 
-        player.removeStatusEffect(StatusEffects.NIGHT_VISION);
+        player.removeEffect(MobEffects.NIGHT_VISION);
     }
 
     @Override
-    @Environment(EnvType.CLIENT)
-    public void align(AbstractClientPlayerEntity player, PlayerEntityModel<AbstractClientPlayerEntity> model, MatrixStack matrices, float headYaw, float headPitch) {
-        TrinketRenderer.translateToFace(matrices, model, player, headYaw, headPitch);
+    @OnlyIn(Dist.CLIENT)
+    public void align(AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> model, PoseStack matrices, float headYaw, float headPitch) {
+        model.head.translateAndRotate(matrices);
 
-        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180));
+        matrices.mulPose(Axis.XP.rotationDegrees(180));
         matrices.scale(.5f, .5f, .5f);
         matrices.translate(.25, -.215, -.05f);
     }

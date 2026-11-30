@@ -1,0 +1,40 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "things"
+version = "0.3.3+1.20.1"
+displayName = "Things"
+authors = "glisco, Raijin"
+credits = "Pois1x, Noaaan, naschhorn, pvpTurtle, BasiqueEvangelist, esi0rot and Wisp Forest"
+description = "Accessories, tools and utilities that expand on vanilla gameplay."
+logoFile = "assets/things/icon.png"
+
+[[dependencies.things]]
+modId = "forge"
+mandatory = true
+versionRange = "[47.2.0,48)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.things]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.things]]
+modId = "curios"
+mandatory = true
+versionRange = "[5.14.1,6)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.things]]
+modId = "patchouli"
+mandatory = true
+versionRange = "[1.20.1-84,)"
+ordering = "AFTER"
+side = "BOTH"
