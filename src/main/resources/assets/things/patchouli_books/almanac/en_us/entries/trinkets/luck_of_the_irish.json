@@ -8,8 +8,12 @@
       "text": "To the average Minecrafter, the $(d)Poisonous Potato$() might seem like a wasted opportunity. By crafting and wearing $(d)Luck of the Irish$() though, a great benefit can be extracted from them. The $(d)Gleaming Compound$() contained in it can transmute the poison effect one usually gets afflicted with into $(6)Regeneration II$()"
     },
     {
+      "type": "patchouli:crafting",
+      "recipe": "things:luck_of_the_irish"
+    },
+    {
       "type": "patchouli:text",
-      "text": "<recipe;things:luck_of_the_irish>$(br2)by applying knowledge gained from the incorporated $(d)Enchanted Golden Apple$()."
+      "text": "by applying knowledge gained from the incorporated $(d)Enchanted Golden Apple$()."
     }
   ],
   "extra_recipe_mappings": {

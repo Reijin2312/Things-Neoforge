@@ -50,7 +50,7 @@ public class AppleTrinket implements ThingsCurio {
         @Override
         public void align(ItemStack stack, SlotContext slot, HumanoidModel<?> model, PoseStack matrices) {
             model.head.translateAndRotate(matrices);
-            matrices.translate(0, -.25, -.22);
+            matrices.translate(0, -.25, -.31);
             matrices.scale(.5f, .5f, .5f);
             matrices.mulPose(new org.joml.Matrix4f().rotation(Axis.XP.rotationDegrees(180)));
         }

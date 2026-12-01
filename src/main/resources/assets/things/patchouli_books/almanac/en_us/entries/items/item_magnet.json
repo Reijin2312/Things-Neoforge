@@ -8,8 +8,12 @@
       "text": "The $(d)Item Magnet$() is an invaluable tool for cleaning up litter and/or theft. When $(6)Right-Clicked$(), it casts a ray that, through usage of its inbuilt Ender Pearl, teleports all items in its vicinity to the user."
     },
     {
+      "type": "patchouli:crafting",
+      "recipe": "things:item_magnet"
+    },
+    {
       "type": "patchouli:text",
-      "text": "<recipe;things:item_magnet>$(br2)Mild caution is advised when using your item magnet - depleting its charge too far will cause its pickup range and recharge speed to drastically decrease for a while."
+      "text": "Mild caution is advised when using your item magnet - depleting its charge too far will cause its pickup range and recharge speed to drastically decrease for a while."
     }
   ],
   "extra_recipe_mappings": {

@@ -8,6 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import com.glisco.things.items.ThingsItems;
 import com.glisco.things.items.generic.DisplacementTomeItem;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -78,8 +79,10 @@ public class DisplacementTomeScreenHandler extends AbstractContainerMenu {
                     || book.get(DisplacementTomeItem.TARGETS).size() >= 8) {
                 return;
             }
-            player.getInventory().getItem(slot).shrink(1);
-            broadcastChanges();
+            var pages = player.getInventory().getItem(slot);
+            pages.shrink(1);
+            player.getInventory().setChanged();
+            player.connection.send(new ClientboundSetPlayerInventoryPacket(slot, pages.copy()));
             DisplacementTomeItem.storeTeleportTargetInBook(book,
                     DisplacementTomeItem.Target.fromPlayer(player), name, false);
             updateClient();

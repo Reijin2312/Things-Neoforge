@@ -5,11 +5,18 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "One would be forgiven for assuming that a $(d)Broken Watch$() isn't of much use. However, preserving one using $(l:things:items/gleaming_materials)Gleaming Compound$(/l) turns out to have a positive outcome for any active $(6)Potion Effects$(). In fact, it $(6)extends their duration by 50%$(). Given the immense force required for breaking a $(d)Clock$(), simply using a $(6)Crafting Table$() is not an option."
+      "text": "One would be forgiven for assuming that a $(d)Broken Watch$() isn't of much use. However, preserving one using $(l:things:gleaming_materials)Gleaming Compound$(/l) turns out to have a positive outcome for any active $(6)Potion Effects$(). In fact, it $(6)extends their duration by 50%$(). Given the immense force required for breaking a $(d)Clock$(), simply using a $(6)Crafting Table$() is not an option."
     },
     {
       "type": "patchouli:text",
-      "text": "Instead, throw some $(d)Leather$(), a $(d)Clock$() as well as a piece of $(6)Gleaming Compound$() onto the ground...$(br2)![](things:textures/gui/watch_patchouli.png,fit)"
+      "text": "Instead, throw some $(d)Leather$(), a $(d)Clock$() as well as a piece of $(6)Gleaming Compound$() onto the ground..."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "things:textures/gui/watch_patchouli.png"
+      ],
+      "border": false
     },
     {
       "type": "patchouli:text",

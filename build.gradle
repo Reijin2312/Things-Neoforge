@@ -20,7 +20,7 @@ repositories {
 dependencies {
     implementation 'maven.modrinth:curios:W912LxOl'
     compileOnly 'maven.modrinth:rei:uwE0PJmc'
-    compileOnly 'maven.modrinth:architectury-api:qsquQ3dx'
+    compileOnly 'maven.modrinth:architectury-api:uEV9xTeI'
     compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
 }
 
@@ -39,6 +39,7 @@ neoForge {
             type = 'gameTestServer'
             gameDirectory = file('build/gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', 'things'
+            systemProperty 'things.runGameTests', 'true'
         }
         server {
             server()
