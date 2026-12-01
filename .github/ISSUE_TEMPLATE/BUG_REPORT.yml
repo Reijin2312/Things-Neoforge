@@ -46,6 +46,7 @@ body:
       label: "Mod loader"
       description: "Which mod loader are you using?"
       options:
+        - Forge
         - NeoForge
     validations:
       required: true
@@ -55,7 +56,7 @@ body:
     attributes:
       label: "Mod loader version"
       description: "Enter your exact Forge or NeoForge version."
-      placeholder: "NeoForge"
+      placeholder: "Forge or NeoForge"
     validations:
       required: true
 
@@ -65,6 +66,12 @@ body:
       label: "Minecraft version"
       description: "Which Minecraft version are you using?"
       options:
+        - "1.20.1"
+        - "1.21.1"
+        - "1.21.11"
+        - "26.1.1"
+        - "26.1.2"
+        - "26.2"
         - "26.3"
         - "Other / development build"
     validations:
@@ -83,7 +90,7 @@ body:
     id: dependency_versions
     attributes:
       label: "Dependency versions"
-      description: "Enter the exact versions of the required dependencies for your build: Curios API."
+      description: "Enter the versions of the dependencies required by your build. Check the version page on Modrinth for the dependency list."
     validations:
       required: true
 
@@ -92,7 +99,7 @@ body:
     attributes:
       label: "Java version"
       description: "Enter the Java version shown in the log or by running java -version."
-      placeholder: "25"
+      placeholder: "17 / 21 / 25"
     validations:
       required: false
 
