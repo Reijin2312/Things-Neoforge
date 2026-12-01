@@ -5,11 +5,19 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A piece of Glowstone conveniently mounted on a small plate. Glows as bright as Glowstone and has pretty particles.$(br2)Pretty neat, huh$(br2)<recipe;things:quartz_glowstone_fixture>"
+      "text": "A piece of Glowstone conveniently mounted on a small plate. Glows as bright as Glowstone and has pretty particles.$(br2)Pretty neat, huh"
     },
     {
-      "type": "patchouli:text",
-      "text": "<recipe;things:stone_glowstone_fixture> <recipe;things:deepslate_glowstone_fixture>"
+      "type": "patchouli:crafting",
+      "recipe": "things:quartz_glowstone_fixture"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:stone_glowstone_fixture"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:deepslate_glowstone_fixture"
     }
   ],
   "extra_recipe_mappings": {

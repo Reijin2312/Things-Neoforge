@@ -1,12 +1,16 @@
 package com.glisco.things.client;
 
 import com.glisco.things.Things;
+import com.glisco.things.mixin.client.access.BookViewScreenAccessor;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
@@ -26,19 +30,50 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-public final class AlmanacScreen {
+public final class AlmanacScreen extends BookViewScreen {
     private static final Gson GSON = new Gson();
     private static final String DIRECTORY = "patchouli_books/almanac/";
     private static final Pattern MARKUP = Pattern.compile("\\$\\(([^)]*)\\)");
 
-    private AlmanacScreen() {}
+    private final Map<Integer, Illustration> illustrations;
+
+    private AlmanacScreen(BookContent book) {
+        super(new BookAccess(book.pages()));
+        illustrations = book.illustrations();
+    }
+
+    private record BookContent(List<Component> pages, Map<Integer, Illustration> illustrations) {}
+
+    private record Illustration(Identifier texture, int width, int height) {
+        private static Illustration load(ResourceManager resources, Identifier texture) {
+            try (var stream = resources.open(texture); var image = NativeImage.read(stream)) {
+                double scale = Math.min(114.0 / image.getWidth(), 112.0 / image.getHeight());
+                return new Illustration(texture, Math.max(1, (int) (image.getWidth() * scale)),
+                        Math.max(1, (int) (image.getHeight() * scale)));
+            } catch (IOException exception) {
+                throw new java.io.UncheckedIOException("Could not read Almanac illustration " + texture, exception);
+            }
+        }
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        var book = (BookViewScreenAccessor) (BookViewScreen) this;
+        var image = illustrations.get(book.things$currentPage());
+        if (image == null) return;
+        int x = book.things$backgroundLeft() + 36 + (114 - image.width()) / 2;
+        int y = book.things$backgroundTop() + 32 + (112 - image.height()) / 2;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, image.texture(), x, y, 0, 0,
+                image.width(), image.height(), image.width(), image.height());
+    }
 
     public static void open() {
         var client = Minecraft.getInstance();
-        client.setScreen(new BookViewScreen(new BookViewScreen.BookAccess(loadPages(client))));
+        client.setScreen(new AlmanacScreen(loadBook(client)));
     }
 
-    private static List<Component> loadPages(Minecraft client) {
+    private static BookContent loadBook(Minecraft client) {
         var resources = client.getResourceManager();
         var entries = new LinkedHashMap<String, JsonObject>();
         loadEntries(resources, "en_us", entries);
@@ -46,6 +81,7 @@ public final class AlmanacScreen {
         if (!locale.equals("en_us")) loadEntries(resources, locale, entries);
         var recipes = resources.getResource(Things.id("almanac/recipes.json")).map(AlmanacScreen::read).orElse(new JsonObject());
         var pages = new ArrayList<Component>();
+        var illustrations = new LinkedHashMap<Integer, Illustration>();
         var tableOfContents = new ArrayList<Component>();
 
         var order = entries.entrySet().stream().sorted(Comparator
@@ -53,19 +89,31 @@ public final class AlmanacScreen {
                 .thenComparing(entry -> entry.getValue().get("category").getAsString())
                 .thenComparing(entry -> entry.getValue().get("name").getAsString())).toList();
 
+        var entryNumbers = new LinkedHashMap<String, Integer>();
+        for (int i = 0; i < order.size(); i++) entryNumbers.put(order.get(i).getKey(), i);
+        var firstPages = new ArrayList<Integer>();
         var indexPages = (order.size() + 7) / 8;
         for (var entry : order) {
             var title = entry.getValue().get("name").getAsString();
             int page = indexPages + pages.size() + 1;
+            firstPages.add(page);
             tableOfContents.add(Component.literal(title).withStyle(style -> style
                     .withColor(ChatFormatting.DARK_BLUE).withClickEvent(new ClickEvent.ChangePage(page))));
             for (var chapterPage : entry.getValue().getAsJsonArray("pages")) {
                 var data = chapterPage.getAsJsonObject();
+                if (data.has("images")) {
+                    for (var image : data.getAsJsonArray("images")) {
+                        var texture = Identifier.parse(image.getAsString());
+                        illustrations.put(indexPages + pages.size(), Illustration.load(resources, texture));
+                        pages.add(Component.empty());
+                    }
+                    continue;
+                }
                 MutableComponent content = Component.literal(title).withStyle(ChatFormatting.BOLD)
                         .append(Component.literal("\n\n").withStyle(style -> style.withBold(false)));
                 Component body;
                 if (data.has("text")) {
-                    body = format(data.get("text").getAsString());
+                    body = format(data.get("text").getAsString(), entryNumbers);
                 } else {
                     String id = data.get("recipe").getAsString();
                     body = renderRecipe(recipes.getAsJsonObject(id), id);
@@ -86,14 +134,27 @@ public final class AlmanacScreen {
             }
         }
 
+        for (int i = 0; i < pages.size(); i++) {
+            if (illustrations.containsKey(indexPages + i)) continue;
+            var resolved = Component.empty();
+            pages.get(i).visit((style, text) -> {
+                if (style.getClickEvent() instanceof ClickEvent.ChangePage link) {
+                    style = style.withClickEvent(new ClickEvent.ChangePage(firstPages.get(link.page() - 1)));
+                }
+                resolved.append(Component.literal(text).setStyle(style));
+                return java.util.Optional.empty();
+            }, Style.EMPTY);
+            pages.set(i, resolved);
+        }
+
         for (int start = 0; start < tableOfContents.size(); start += 8) {
-            var index = Component.literal("Things Almanac\n\n");
+            var index = Component.translatable("item.things.things_almanac").append("\n\n");
             tableOfContents.subList(start, Math.min(start + 8, tableOfContents.size()))
                     .forEach(title -> index.append(title).append("\n"));
             pages.add(start / 8, index);
         }
         if (pages.isEmpty()) pages.add(Component.translatable("item.things.things_almanac"));
-        return List.copyOf(pages);
+        return new BookContent(List.copyOf(pages), Map.copyOf(illustrations));
     }
 
     private static void loadEntries(ResourceManager resources, String language, Map<String, JsonObject> entries) {
@@ -104,9 +165,18 @@ public final class AlmanacScreen {
                     var page = read(resource);
                     if (page.has("pages") && page.has("name") && page.has("category")) {
                         String path = id.getPath();
-                        entries.put(path.substring(prefix.length(), path.length() - 5), page);
+                        entries.put(entryId(path.substring(prefix.length(), path.length() - 5)), page);
                     }
                 });
+    }
+
+    private static String entryId(String path) {
+        return switch (path) {
+            case "items/gleaming_materials" -> "gleaming_materials";
+            case "blocks/diamond_pressure_plate", "blocks/gleaming_ore", "blocks/glowstone_fixtures" ->
+                    path.substring("blocks/".length());
+            default -> path;
+        };
     }
 
     private static JsonObject read(Resource resource) {
@@ -118,7 +188,7 @@ public final class AlmanacScreen {
         }
     }
 
-    private static Component format(String text) {
+    private static Component format(String text, Map<String, Integer> entryNumbers) {
         var result = Component.empty();
         var style = Style.EMPTY;
         var matcher = MARKUP.matcher(text);
@@ -131,11 +201,17 @@ public final class AlmanacScreen {
                 result.append(token.equals("br") ? "\n" : "\n\n");
                 continue;
             }
+            if (token.startsWith("k:")) {
+                result.append(Component.keybind(token.substring(2)).setStyle(style));
+                continue;
+            }
             if (token.startsWith("l:http")) {
                 var target = URI.create(token.substring(2));
                 style = Style.EMPTY.withColor(ChatFormatting.DARK_BLUE).withClickEvent(new ClickEvent.OpenUrl(target));
-            } else if (token.startsWith("l:")) {
-                style = Style.EMPTY.withColor(ChatFormatting.DARK_BLUE);
+            } else if (token.startsWith("l:things:")) {
+                var target = entryNumbers.get(entryId(token.substring("l:things:".length())));
+                style = target == null ? Style.EMPTY : Style.EMPTY.withColor(ChatFormatting.DARK_BLUE)
+                        .withClickEvent(new ClickEvent.ChangePage(target + 1));
             } else if (token.length() == 1 && ChatFormatting.getByCode(token.charAt(0)) != null) {
                 style = Style.EMPTY.applyFormat(ChatFormatting.getByCode(token.charAt(0)));
             } else {
