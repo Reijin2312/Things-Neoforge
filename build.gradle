@@ -39,6 +39,7 @@ neoForge {
             type = 'gameTestServer'
             gameDirectory = file('build/gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', 'things'
+            systemProperty 'things.runGameTests', 'true'
         }
         server {
             server()
