@@ -5,6 +5,7 @@ import com.glisco.things.ThingsNetwork;
 import com.glisco.things.items.ThingsItems;
 import com.glisco.things.items.generic.DisplacementTomeItem;
 import io.wispforest.owo.client.screens.ScreenUtils;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -75,8 +76,10 @@ public class DisplacementTomeScreenHandler extends AbstractContainerMenu {
                     || book.get(DisplacementTomeItem.TARGETS).size() >= 8) {
                 return;
             }
-            player.getInventory().getItem(slot).shrink(1);
-            broadcastChanges();
+            var pages = player.getInventory().getItem(slot);
+            pages.shrink(1);
+            player.getInventory().setChanged();
+            player.connection.send(new ClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, slot, pages.copy()));
             DisplacementTomeItem.storeTeleportTargetInBook(book,
                     DisplacementTomeItem.Target.fromPlayer(player), name, false);
             updateClient();

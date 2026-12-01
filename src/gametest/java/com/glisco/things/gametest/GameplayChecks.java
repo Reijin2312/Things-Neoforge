@@ -394,13 +394,14 @@ final class GameplayChecks {
         var player = serverPlayer(helper);
         var apple = new ItemStack(Items.APPLE, 3);
         equipAccessory(player, "face", apple);
+        var face = slot(player, "face");
         player.getFoodData().setFoodLevel(17);
         tickAccessory(player, "face", apple);
-        helper.assertTrue(apple.getCount() == 3 && player.getFoodData().getFoodLevel() == 17,
+        helper.assertTrue(face.getStack().getCount() == 3 && player.getFoodData().getFoodLevel() == 17,
                 "Apple must stay equipped above the hunger threshold");
         player.getFoodData().setFoodLevel(12);
         tickAccessory(player, "face", apple);
-        helper.assertTrue(apple.getCount() == 2 && player.getFoodData().getFoodLevel() == 16,
+        helper.assertTrue(face.getStack().getCount() == 2 && player.getFoodData().getFoodLevel() == 16,
                 "An equipped apple must consume one item and add four food points");
     }
 

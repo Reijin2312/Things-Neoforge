@@ -50,7 +50,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -246,15 +245,6 @@ public class AgglomerationItem extends AccessoryItem implements AccessoryNest, A
         }
 
         tooltips.addAll(0, innerTooltipData);
-    }
-
-    @Override
-    public void onStackChanges(ItemStack holderStack, AccessoryNestContainerContents data, @Nullable LivingEntity livingEntity) {
-        for (var accessory : data.accessories()) {
-            if (accessory.is(Items.AIR) && livingEntity instanceof ServerPlayer player) {
-                Things.AN_AMAZINGLY_EXPENSIVE_MISTAKE_CRITERION.trigger(player);
-            }
-        }
     }
 
     @Override

@@ -1,12 +1,13 @@
 package com.glisco.things.items.trinkets;
 
-import io.wispforest.accessories.api.AccessoriesCapability;
 import com.glisco.things.Things;
 import com.glisco.things.client.SimplePlayerTrinketRenderer;
+import com.glisco.things.items.ThingsItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.wispforest.accessories.api.Accessory;
 import io.wispforest.accessories.api.client.AccessoryRenderer;
 import io.wispforest.accessories.api.client.Side;
+import io.wispforest.accessories.api.slot.NestedSlotReferenceImpl;
 import io.wispforest.accessories.api.slot.SlotReference;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -21,7 +22,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 public class AppleTrinket implements Accessory {
 
@@ -31,14 +31,19 @@ public class AppleTrinket implements Accessory {
 
         if (player.getFoodData().getFoodLevel() > 16) return;
 
-        var capability = AccessoriesCapability.get(player);
+        var food = stack.get(DataComponents.FOOD);
+        if (food == null) return;
+        var remaining = stack.copyWithCount(stack.getCount() - 1);
+        if (!reference.setStack(remaining)) return;
 
-        if (capability == null || !capability.isEquipped(Items.APPLE)) return;
-
-        player.getFoodData().eat(Items.APPLE.components().get(DataComponents.FOOD));
-        stack.shrink(1);
-
+        player.getFoodData().eat(food);
         player.playSound(SoundEvents.PLAYER_BURP, 1, 1);
+        if (remaining.isEmpty() && reference instanceof NestedSlotReferenceImpl nested) {
+            var holder = SlotReference.of(player, reference.slotName(), nested.initialHolderSlot()).getStack();
+            if (holder != null && holder.is(ThingsItems.AGGLOMERATION)) {
+                Things.AN_AMAZINGLY_EXPENSIVE_MISTAKE_CRITERION.trigger(player);
+            }
+        }
     }
 
     @OnlyIn(Dist.CLIENT)

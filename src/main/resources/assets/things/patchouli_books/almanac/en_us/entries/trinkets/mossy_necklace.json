@@ -8,8 +8,12 @@
       "text": "Patching Wounds is a nasty job, luckily the $(d)Mossy Necklace$() is only too happy to do it for you! Provide it with light, either natural or artificial in nature, and it will begin healing you. The way in which it does this is not entirely hygienic, suffice it to say that moss can grow and wounds can be patched."
     },
     {
+      "type": "patchouli:crafting",
+      "recipe": "things:moss_necklace"
+    },
+    {
       "type": "patchouli:text",
-      "text": "<recipe;things:moss_necklace>$(br2)*$(7)A \"natural\" band-aid$()*"
+      "text": "*$(7)A \"natural\" band-aid$()*"
     }
   ],
   "extra_recipe_mappings": {

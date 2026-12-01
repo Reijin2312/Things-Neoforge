@@ -1,0 +1,170 @@
+name: "Report a Bug"
+description: "File a bug report for Things: Forge & NeoForge"
+title: "[Bug] "
+labels:
+  - bug
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug in Things: Forge & NeoForge!
+
+        Please make sure you are using compatible versions of Minecraft,
+        your mod loader, Things, and all required dependencies.
+
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: "What happened?"
+      description: "Describe the problem and what you expected to happen instead."
+      placeholder: "Tell us what happened."
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction_steps
+    attributes:
+      label: "Steps to reproduce"
+      description: "Provide clear steps that consistently reproduce the issue."
+      placeholder: |
+        1. Install ...
+        2. Create or load a world
+        3. Go to ...
+        4. The issue occurs
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ## Versions
+
+  - type: dropdown
+    id: mod_loader
+    attributes:
+      label: "Mod loader"
+      description: "Which mod loader are you using?"
+      options:
+        - NeoForge
+    validations:
+      required: true
+
+  - type: input
+    id: loader_version
+    attributes:
+      label: "Mod loader version"
+      description: "Enter your exact Forge or NeoForge version."
+      placeholder: "NeoForge"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: minecraft_version
+    attributes:
+      label: "Minecraft version"
+      description: "Which Minecraft version are you using?"
+      options:
+        - "1.21.1"
+        - "Other / development build"
+    validations:
+      required: true
+
+  - type: input
+    id: things_version
+    attributes:
+      label: "Things: Forge & NeoForge version"
+      description: "Enter the exact Things version shown in your mod file or log."
+      placeholder: "0.4.2+1.21.1"
+    validations:
+      required: true
+
+  - type: input
+    id: dependency_versions
+    attributes:
+      label: "Dependency versions"
+      description: "Enter the exact versions of the required dependencies for your build: Accessories, oωo, Patchouli."
+    validations:
+      required: true
+
+  - type: input
+    id: java_version
+    attributes:
+      label: "Java version"
+      description: "Enter the Java version shown in the log or by running java -version."
+      placeholder: "21"
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        ## Environment
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: "Where does the issue happen?"
+      options:
+        - Singleplayer
+        - Dedicated server
+        - Both
+    validations:
+      required: true
+
+  - type: input
+    id: operating_system
+    attributes:
+      label: "Operating system"
+      description: "Enter your operating system and version."
+      placeholder: "Windows 11 / Ubuntu 24.04 / macOS 15"
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        ## Additional information
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Logs or crash report"
+      description: |
+        Attach your latest.log and crash report, if one was generated.
+        You can drag and drop files directly into this field.
+      placeholder: "Attach the files or paste a link here."
+    validations:
+      required: true
+
+  - type: textarea
+    id: other_mods
+    attributes:
+      label: "Other installed mods"
+      description: |
+        Provide a complete mod list if possible.
+        This may already be included in your log.
+      placeholder: "Paste your mod list here."
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional_context
+    attributes:
+      label: "Additional context"
+      description: "Add screenshots, videos, world seeds, coordinates, or other useful information."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: "Confirmation"
+      options:
+        - label: "I am using matching Minecraft, loader, mod, and dependency versions."
+          required: true
+        - label: "I searched existing issues and did not find a duplicate."
+          required: true
+        - label: "I understand that issues specific to this port should be reported here."
+          required: true

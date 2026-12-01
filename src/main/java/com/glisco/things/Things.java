@@ -44,6 +44,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import com.glisco.things.items.generic.WucketFluidHandler;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import com.glisco.things.misc.AgglomerationContainsApple;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import java.util.function.Supplier;
 import java.util.function.Predicate;
@@ -118,6 +119,8 @@ public final class Things {
         event.register(Registries.MOB_EFFECT, helper -> helper.register(id("momentum"), MOMENTUM));
         event.register(Registries.MENU, helper -> helper.register(id("displacement_tome"), DISPLACEMENT_TOME_SCREEN_HANDLER));
         event.register(Registries.TRIGGER_TYPE, helper -> helper.register(id("an_amazingly_expensive_mistake"), AN_AMAZINGLY_EXPENSIVE_MISTAKE_CRITERION));
+        event.register(Registries.ITEM_SUB_PREDICATE_TYPE,
+                helper -> helper.register(id("agglomeration_contains_apple"), AgglomerationContainsApple.TYPE));
         event.register(Registries.DATA_COMPONENT_TYPE, helper -> {
             helper.register(id("agglomeration_selected_stack"), AgglomerationItem.SelectedStackComponent.COMPONENT_TYPE);
             helper.register(id("container_key_lock"), ContainerKeyItem.LOCK);
