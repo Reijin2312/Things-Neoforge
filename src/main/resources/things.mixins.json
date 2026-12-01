@@ -22,6 +22,7 @@
     "access.LockableContainerBlockEntityAccessor"
   ],
   "client": [
+    "client.access.BookViewScreenAccessor",
     "client.access.CreativeSlotAccessor",
     "client.access.HandledScreenAccessor",
     "client.access.ScreenAccessor",

@@ -8,8 +8,12 @@
       "text": "While building out one's supply of trinkets, a certain annoyance is often encountered - the need to choose between trinkets which occupy the same slot. Wouldn't it be *truly* great to wear two trinkets in a single slot? Luckily, the $(d)Agglomeration$() exists to fill precisely that purpose.$(br2)To begin, one must craft themselves"
     },
     {
+      "type": "patchouli:crafting",
+      "recipe": "things:empty_agglomeration"
+    },
+    {
       "type": "patchouli:text",
-      "text": "<recipe;things:empty_agglomeration>$(br2)an $(d)Empty Agglomeration$() as shown above. This must then be combined with two trinkets of choice in the next step. For obvious reasons, these trinkets $(6)must share at least one slot$().$(br2)It is recommended to take great care when choosing"
+      "text": "an $(d)Empty Agglomeration$() as shown above. This must then be combined with two trinkets of choice in the next step. For obvious reasons, these trinkets $(6)must share at least one slot$().$(br2)It is recommended to take great care when choosing"
     },
     {
       "type": "patchouli:text",

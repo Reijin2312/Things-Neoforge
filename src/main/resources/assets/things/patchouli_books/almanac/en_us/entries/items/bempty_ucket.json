@@ -5,7 +5,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A rather more recent invention (yet surely of no less concern), the $(d)Bempty Ucket$() is a derivative of the $(l:things:items/bater_wucket)Bater Wucket$(/l).$(br2)<recipe;things:bempty_ucket>"
+      "text": "A rather more recent invention (yet surely of no less concern), the $(d)Bempty Ucket$() is a derivative of the $(l:things:items/bater_wucket)Bater Wucket$(/l)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "things:bempty_ucket"
     },
     {
       "type": "patchouli:text",

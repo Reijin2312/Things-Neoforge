@@ -38,6 +38,7 @@ public final class ThingsGameTests {
 
     @SubscribeEvent
     public static void registerGameTests(RegisterGameTestsEvent event) {
+        if (!Boolean.getBoolean("things.runGameTests")) return;
         var environment = event.registerEnvironment(Things.id("mechanics"), new TestEnvironmentDefinition.AllOf());
         register(event, environment, "items_blocks_recipes_and_almanac", ThingsGameTests::itemsBlocksRecipesAndBookLoad);
         register(event, environment, "item_data_round_trip", ThingsGameTests::tomeAndAgglomerationSurviveItemSerialization);

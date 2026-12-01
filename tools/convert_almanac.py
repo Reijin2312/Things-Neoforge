@@ -39,11 +39,20 @@ def pages_for(text):
         page = page.strip()
         if not page:
             continue
-        recipe = re.fullmatch(r"<recipe;([^>]+)>", page)
-        if recipe:
-            result.append({"type": "patchouli:crafting", "recipe": recipe[1]})
-        else:
-            result.append({"type": "patchouli:text", "text": format_text(page)})
+        offset = 0
+        markup = r"<recipe;([^>]+)>|!\[\]\(([^,)]+),fit\)"
+        for token in re.finditer(markup, page):
+            prose = page[offset:token.start()].strip()
+            if prose:
+                result.append({"type": "patchouli:text", "text": format_text(prose)})
+            if token[1]:
+                result.append({"type": "patchouli:crafting", "recipe": token[1]})
+            else:
+                result.append({"type": "patchouli:image", "images": [token[2]], "border": False})
+            offset = token.end()
+        prose = page[offset:].strip()
+        if prose:
+            result.append({"type": "patchouli:text", "text": format_text(prose)})
     return result
 
 

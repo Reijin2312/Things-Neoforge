@@ -17,6 +17,62 @@
     },
     "type": "minecraft:crafting_shaped"
   },
+  "things:bater_wucket": {
+    "key": {
+      "b": "minecraft:water_bucket"
+    },
+    "pattern": [
+      "b b",
+      " b "
+    ],
+    "result": {
+      "id": "things:bater_wucket"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:bempty_ucket": {
+    "key": {
+      "b": "minecraft:bucket"
+    },
+    "pattern": [
+      "b b",
+      " b "
+    ],
+    "result": {
+      "id": "things:bempty_ucket"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:container_key": {
+    "key": {
+      "b": "minecraft:iron_block",
+      "i": "minecraft:iron_ingot",
+      "n": "minecraft:gold_nugget"
+    },
+    "pattern": [
+      "iib",
+      "nn "
+    ],
+    "result": {
+      "id": "things:container_key"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:deepslate_glowstone_fixture": {
+    "key": {
+      "g": "minecraft:glowstone",
+      "s": "minecraft:deepslate_brick_slab"
+    },
+    "pattern": [
+      "g",
+      "s"
+    ],
+    "result": {
+      "count": 4,
+      "id": "things:deepslate_glowstone_fixture"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
   "things:diamond_pressure_plate": {
     "key": {
       "d": "minecraft:diamond"
@@ -60,6 +116,44 @@
     },
     "type": "minecraft:crafting_shaped"
   },
+  "things:empty_agglomeration": {
+    "key": {
+      "C": "things:gleaming_compound",
+      "N": "minecraft:netherite_block",
+      "S": "minecraft:slime_ball"
+    },
+    "neoforge:conditions": [
+      {
+        "type": "things:agglomeration_enabled"
+      }
+    ],
+    "pattern": [
+      "SCS",
+      "CNC",
+      "SCS"
+    ],
+    "result": {
+      "id": "things:empty_agglomeration"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:enchanted_wax_gland": {
+    "key": {
+      "c": "things:gleaming_compound",
+      "h": "minecraft:honeycomb",
+      "p": "minecraft:pufferfish",
+      "s": "minecraft:heart_of_the_sea"
+    },
+    "pattern": [
+      "chp",
+      "hsh",
+      "phc"
+    ],
+    "result": {
+      "id": "things:enchanted_wax_gland"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
   "things:ender_pouch": {
     "key": {
       "e": "minecraft:ender_chest",
@@ -74,6 +168,21 @@
     ],
     "result": {
       "id": "things:ender_pouch"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:gleaming_compound": {
+    "key": {
+      "d": "minecraft:diamond",
+      "p": "things:gleaming_powder"
+    },
+    "pattern": [
+      " p ",
+      "pdp",
+      " p "
+    ],
+    "result": {
+      "id": "things:gleaming_compound"
     },
     "type": "minecraft:crafting_shaped"
   },
@@ -195,6 +304,60 @@
     },
     "type": "minecraft:crafting_shaped"
   },
+  "things:moss_necklace": {
+    "key": {
+      "c": "things:gleaming_compound",
+      "g": "minecraft:gold_ingot",
+      "m": "minecraft:mossy_cobblestone",
+      "t": "minecraft:ghast_tear"
+    },
+    "pattern": [
+      "tgt",
+      "cgc",
+      "gmg"
+    ],
+    "result": {
+      "id": "things:moss_necklace"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:placebo": {
+    "key": {
+      "#": "minecraft:sugar",
+      "B": "minecraft:bone_meal",
+      "D": "things:gleaming_powder",
+      "G": "minecraft:glistering_melon_slice",
+      "M": "minecraft:magma_cream",
+      "N": "minecraft:nether_wart",
+      "P": "minecraft:phantom_membrane",
+      "X": "minecraft:ghast_tear"
+    },
+    "pattern": [
+      "#ND",
+      "GBX",
+      "DMP"
+    ],
+    "result": {
+      "count": 1,
+      "id": "things:placebo"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:quartz_glowstone_fixture": {
+    "key": {
+      "g": "minecraft:glowstone",
+      "s": "minecraft:quartz_slab"
+    },
+    "pattern": [
+      "g",
+      "s"
+    ],
+    "result": {
+      "count": 4,
+      "id": "things:quartz_glowstone_fixture"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
   "things:rabbit_foot_charm": {
     "key": {
       "#": "minecraft:iron_nugget",
@@ -243,6 +406,37 @@
     ],
     "result": {
       "id": "things:shock_absorber"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:socks": {
+    "key": {
+      "#": "#minecraft:wool",
+      "g": "things:gleaming_powder"
+    },
+    "pattern": [
+      "g g",
+      "# #",
+      "# #"
+    ],
+    "result": {
+      "count": 1,
+      "id": "things:socks"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "things:stone_glowstone_fixture": {
+    "key": {
+      "g": "minecraft:glowstone",
+      "s": "minecraft:stone_brick_slab"
+    },
+    "pattern": [
+      "g",
+      "s"
+    ],
+    "result": {
+      "count": 4,
+      "id": "things:stone_glowstone_fixture"
     },
     "type": "minecraft:crafting_shaped"
   }

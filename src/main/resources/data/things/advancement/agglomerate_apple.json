@@ -24,7 +24,9 @@
                         "items":[
                             "things:agglomeration"
                         ],
-                        "nbt": "{Items: [{id: \"minecraft:apple\"}]}"
+                        "predicates": {
+                            "things:agglomeration_contains_apple": {}
+                        }
                     }
                 ]
             }

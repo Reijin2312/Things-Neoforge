@@ -25,6 +25,7 @@ import com.glisco.things.ThingsNetwork;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
@@ -312,13 +313,21 @@ public class AgglomerationItem extends ThingsCurioItem {
                     || (message.fromPlayerInv && !player.getAbilities().instabuild)) return;
             int limit = message.fromPlayerInv ? 9 : player.containerMenu.slots.size();
             if (message.slotId < 0 || message.slotId >= limit) return;
-            var stack = message.fromPlayerInv
-                    ? player.getInventory().getItem(message.slotId)
-                    : player.containerMenu.getSlot(message.slotId).getItem();
+            var slot = message.fromPlayerInv ? null : player.containerMenu.getSlot(message.slotId);
+            var inventory = player.getInventory();
+            var stack = slot == null ? inventory.getItem(message.slotId) : slot.getItem();
 
-            if (!stack.is(ThingsItems.AGGLOMERATION)) return;
+            if (!stack.is(ThingsItems.AGGLOMERATION) || !stack.has(CONTENTS)) return;
 
             AgglomerationItem.scrollSelectedStack(stack);
+            if (slot == null || slot.container == inventory) {
+                int inventoryIndex = slot == null ? message.slotId : slot.getContainerSlot();
+                inventory.setChanged();
+                player.connection.send(new ClientboundSetPlayerInventoryPacket(inventoryIndex, stack.copy()));
+            } else {
+                slot.setChanged();
+            }
+            player.containerMenu.broadcastChanges();
         }
     }
 
