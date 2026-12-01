@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import java.util.List;
 import java.util.Optional;
 
+@me.shedaniel.rei.forge.REIPluginClient
 public class ThingsPlugin implements REIClientPlugin {
 
     public static final CategoryIdentifier<BrokenWatchDisplay> BROKEN_WATCH_CATEGORY = CategoryIdentifier.of(Things.id("broken_watch"));

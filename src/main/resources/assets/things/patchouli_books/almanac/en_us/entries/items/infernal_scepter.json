@@ -8,8 +8,12 @@
       "text": "Slapping a $(d)Lava Bucket$() onto a $(d)Blaze Rod$() reinforced with a few $(d)Netherite Ingots$() seems like a great idea, doesn't it? Well, it sure does make for a good weapon! By heating up $(d)Fire Charges$(), the $(d)Infernal Scepter$() makes them go airborne, and thereby potentially deadly. This process is very intense though,"
     },
     {
+      "type": "patchouli:crafting",
+      "recipe": "things:infernal_scepter"
+    },
+    {
       "type": "patchouli:text",
-      "text": "<recipe;things:infernal_scepter>$(br2)and even the incredible toughness of Netherite can not withstand it forever."
+      "text": "and even the incredible toughness of Netherite can not withstand it forever."
     }
   ],
   "extra_recipe_mappings": {

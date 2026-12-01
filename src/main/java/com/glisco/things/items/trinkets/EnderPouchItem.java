@@ -29,10 +29,9 @@ public class EnderPouchItem extends TrinketItemWithOptionalTooltip implements Si
     @Override
     @OnlyIn(Dist.CLIENT)
     public void align(AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> model, PoseStack matrices, float headYaw, float headPitch) {
-        model.body.translateAndRotate(matrices);
-        matrices.mulPose(Axis.XP.rotationDegrees(180));
+        SimplePlayerTrinketRenderer.moveToPart(matrices, model.body, 1, -.925, 0);
         matrices.mulPose(Axis.YP.rotationDegrees(-90));
         matrices.scale(.35f, .35f, .35f);
-        matrices.translate(-.45, -.8, .725);
+        matrices.translate(0, 0, .015);
     }
 }

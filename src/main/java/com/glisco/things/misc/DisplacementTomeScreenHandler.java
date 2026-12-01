@@ -5,6 +5,7 @@ import com.glisco.things.ThingsNetwork;
 import com.glisco.things.items.ThingsItems;
 import com.glisco.things.items.generic.DisplacementTomeItem;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -73,8 +74,10 @@ public class DisplacementTomeScreenHandler extends AbstractContainerMenu {
             int slot = player.getInventory().findSlotMatchingItem(new ItemStack(ThingsItems.DISPLACEMENT_PAGE));
             if (slot < 0 || name.isBlank() || name.length() > 64 || name.indexOf(':') >= 0
                     || targets.contains(name) || targets.size() >= 8) return;
-            player.getInventory().getItem(slot).shrink(1);
-            broadcastChanges();
+            var pages = player.getInventory().getItem(slot);
+            pages.shrink(1);
+            player.getInventory().setChanged();
+            player.connection.send(new ClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, slot, pages.copy()));
             DisplacementTomeItem.storeTeleportTargetInBook(book,
                     DisplacementTomeItem.Target.fromPlayer(player), name, false);
             updateClient();

@@ -7,7 +7,6 @@ import com.glisco.things.client.SimplePlayerTrinketRenderer;
 import com.glisco.things.items.ThingsItems;
 import com.glisco.things.items.TrinketItemWithOptionalTooltip;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import top.theillusivec4.curios.api.SlotContext;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -42,10 +41,8 @@ public class EnchantedWaxGlandItem extends TrinketItemWithOptionalTooltip implem
     @Override
     @OnlyIn(Dist.CLIENT)
     public void align(AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> model, PoseStack matrices, float headYaw, float headPitch) {
-        model.body.translateAndRotate(matrices);
-        matrices.mulPose(Axis.XP.rotationDegrees(180));
-        matrices.mulPose(Axis.YP.rotationDegrees(180));
+        SimplePlayerTrinketRenderer.moveToPart(matrices, model.body, 0, -.6, -1);
         matrices.scale(.5f, .5f, .5f);
-        matrices.translate(0, -.6, .585);
+        matrices.translate(0, 0, -.04);
     }
 }

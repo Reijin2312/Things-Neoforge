@@ -5,7 +5,6 @@ import com.glisco.things.Things;
 import com.glisco.things.client.SimplePlayerTrinketRenderer;
 import com.glisco.things.items.TrinketItemWithOptionalTooltip;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import top.theillusivec4.curios.api.SlotContext;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -51,9 +50,8 @@ public class MossNecklaceItem extends TrinketItemWithOptionalTooltip implements 
     @Override
     @OnlyIn(Dist.CLIENT)
     public void align(AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> model, PoseStack matrices, float headYaw, float headPitch) {
-        model.body.translateAndRotate(matrices);
-        matrices.mulPose(Axis.XP.rotationDegrees(180));
+        SimplePlayerTrinketRenderer.moveToPart(matrices, model.body, 0, 0.7, 1);
         matrices.scale(.5f, .5f, .5f);
-        matrices.translate(0, .45, -.05);
+        matrices.translate(0, 0, .025);
     }
 }

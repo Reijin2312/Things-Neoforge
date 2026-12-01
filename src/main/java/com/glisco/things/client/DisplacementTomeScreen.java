@@ -91,6 +91,6 @@ public class DisplacementTomeScreen extends AbstractContainerScreen<Displacement
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawCenteredString(font, Component.translatable(TRANSLATION + "charges",
-                LegacyItemData.getInt(menu.getBook(), DisplacementTomeItem.FUEL)), imageWidth / 2, 11, 0x144B67);
+                LegacyItemData.getInt(menu.getBook(), DisplacementTomeItem.FUEL)), imageWidth / 2, 11, 0xFFF4E7FA);
     }
 }

@@ -53,9 +53,9 @@ public class AppleTrinket implements ThingsCurio {
         @Override
         public void align(AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> model, PoseStack matrices, float headYaw, float headPitch) {
             model.head.translateAndRotate(matrices);
-
+            matrices.translate(0, -.25, -.31);
+            matrices.scale(.5f, .5f, .5f);
             matrices.mulPose(Axis.XP.rotationDegrees(180));
-            matrices.translate(0, -.1, -.03);
         }
     }
 

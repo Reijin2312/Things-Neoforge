@@ -41,9 +41,11 @@ public class MonocleItem extends TrinketItemWithOptionalTooltip implements Simpl
     @OnlyIn(Dist.CLIENT)
     public void align(AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> model, PoseStack matrices, float headYaw, float headPitch) {
         model.head.translateAndRotate(matrices);
-
-        matrices.mulPose(Axis.XP.rotationDegrees(180));
+        matrices.translate(0, -.25, -.25);
         matrices.scale(.5f, .5f, .5f);
-        matrices.translate(.25, -.215, -.05f);
+        matrices.mulPose(Axis.XP.rotationDegrees(180));
+        matrices.mulPose(Axis.YP.rotationDegrees(180));
+        matrices.scale(.5f, .5f, .5f);
+        matrices.translate(-.5, -.195, -.05f);
     }
 }

@@ -2,6 +2,7 @@ package com.glisco.things.client;
 
 import com.glisco.things.Things;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.client.ICurioRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -10,6 +11,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -35,9 +37,19 @@ public interface SimplePlayerTrinketRenderer extends ICurioRenderer {
         if (!Things.CONFIG.renderTrinkets()) return;
         if (!(entity instanceof AbstractClientPlayer player) || !(contextModel instanceof PlayerModel<?>)) return;
 
+        matrices.pushPose();
         align(player, (PlayerModel<AbstractClientPlayer>) contextModel, matrices, headYaw, headPitch);
+        Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, light,
+                OverlayTexture.NO_OVERLAY, matrices, vertexConsumers, entity.level(), 0);
+        matrices.popPose();
+    }
 
-        Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, matrices, vertexConsumers, entity.level(), 0);
+    @OnlyIn(Dist.CLIENT)
+    static void moveToPart(PoseStack matrices, ModelPart part, double x, double y, double z) {
+        part.translateAndRotate(matrices);
+        matrices.translate(-x / 4, (1 - y) * 0.375, -z / 8);
+        matrices.scale(.5f, .5f, .5f);
+        matrices.mulPose(Axis.XP.rotationDegrees(180));
     }
 
     @OnlyIn(Dist.CLIENT)

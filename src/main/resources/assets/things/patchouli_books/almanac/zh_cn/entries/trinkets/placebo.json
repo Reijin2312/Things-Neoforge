@@ -8,8 +8,12 @@
       "text": "虽然大量生产药水并不是世上最艰苦的工作，能偷懒一下少做一些也是挺好的。$(d)安慰剂$()没准就能做到这一点。它有时会（在你不知情的情况下）将你的喝的药水换成一瓶安慰剂，却同时保留原药水的效果。"
     },
     {
+      "type": "patchouli:crafting",
+      "recipe": "things:placebo"
+    },
+    {
       "type": "patchouli:text",
-      "text": "<recipe;things:placebo>$(br2)治疗机制目前不明，管用就完事了（"
+      "text": "治疗机制目前不明，管用就完事了（"
     }
   ],
   "extra_recipe_mappings": {

@@ -8,8 +8,12 @@
       "text": "$(d)Gleaming Powder$(), mined from $(l:things:gleaming_ore)Gleaming Ore$(/l), possesses some pretty useful magical abilities, to the point where some deranged individuals might consider it a primitive form of life. Although useless in and of itself, it does enable the creation of a wide range of utilities and trinkets."
     },
     {
+      "type": "patchouli:crafting",
+      "recipe": "things:gleaming_compound"
+    },
+    {
       "type": "patchouli:text",
-      "text": "<recipe;things:gleaming_compound>$(br2)Something else to try is covering a $(d)Diamond$() in it, which results in the even more powerful $(d)Gleaming Compound$()."
+      "text": "Something else to try is covering a $(d)Diamond$() in it, which results in the even more powerful $(d)Gleaming Compound$()."
     }
   ],
   "extra_recipe_mappings": {
